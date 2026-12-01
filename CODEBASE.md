@@ -22,7 +22,7 @@ here, and the file names below take you straight to the code.
 7. [Feature map: handbook Id to code](#7-feature-map-handbook-id-to-code)
 8. [Integration rules (section 7) and course techniques (6.14)](#8-integration-rules-section-7-and-course-techniques-614)
 9. [What is not included](#9-what-is-not-included)
-10. [Testing](#10-testing)
+10. [Testing](#10-checking-it-works)
 11. [Viva preparation and a suggested split](#11-viva-preparation-and-a-suggested-split)
 
 ---
@@ -39,15 +39,6 @@ here, and the file names below take you straight to the code.
 - The program finds the project folder by itself (`Application::find_project_root`), so it can be started from the project root or from `bin/Debug`.
 - On the first run it draws the sample pictures and creates a sample campus. Every sample account (`ayesha`, `hamza.k`, `sara`, `bilal`, `drkhan`, `robotics`, `admin`) uses the password **`password123`**.
 - Delete the `data/` folder to start again from the sample campus.
-
-**Command-line options** (in [main.cpp](src/app/main.cpp)):
-
-| Option | Effect |
-|---|---|
-| `--data <folder>` | Use another data folder (handy for a clean demo). |
-| `--screenshots <folder>` | Walk through every screen, save a PNG of each, then exit. Used to check the UI. |
-
-**Tests:** build and run `FASTagramTests` (a second project in the same solution).
 
 **Keyboard:** Esc goes back, Ctrl+N opens a new post, F11 toggles full screen, and F1 toggles the layout overlay.
 
@@ -71,7 +62,7 @@ core      Time, BinaryIO, Session, Theme…  small value classes and helpers
 
 The rule has three useful consequences:
 
-- **Managers can be tested without a window.** The whole `tests/` folder runs as a console program.
+- **Managers work without a window.** Nothing in `core`, `models` or `services` draws, so the rules can be explained and changed without touching any screen.
 - **Models cannot draw.** Drawing lives in matching *view classes*: `PhotoPost` is drawn by `PhotoPostCard`. This is the "stronger design" of section 4; README.txt states that we chose it.
 - **Modules do not include each other.** Interaction and notifications need each other. Instead of including each other, managers *announce events* on an `EventBus` and others *listen* (see section 4 below).
 
@@ -107,7 +98,7 @@ The rule has three useful consequences:
 2. `PostManager::toggle_like` checks the visibility rule, then calls `Post::toggle_like`, which is inherited from **`Likeable`**. The list of likers and the count are the same vector, so they can never disagree.
 3. The manager calls `mark_changed()`, so the post will be saved.
 4. The manager publishes `AppEvent(PostLiked)` on the `EventBus`. Each listener then reacts in its own class:
-   - `NotificationManager::on_event` creates a `LikeNotification` and adds one to the unread count. The bell badge reads that count.
+   - `NotificationManager::on_event` creates a `LikeNotification` and adds one to the unread count. The Notifications screen reads that count.
    - `ActivityLogger::on_event` appends a line to `activity.log`.
 
 The like code never mentions notifications or the log. That is the listener arrangement section 7 asks for.
@@ -158,26 +149,26 @@ The like code never mentions notifications or the log. That is the listener arra
 **Accounts (A1–A7, X1, X5, M6)**
 - `Account` (abstract) keeps private data. Its constructor checks every sign-up rule before taking an Id, and its setters validate. Static `follow`/`unfollow`/`block` keep both accounts consistent. `content_visible_to()` and `is_hidden_from()` are **the one visibility rule**. It also holds the streak. Its virtual permissions are `can_post_notice()`, `can_delete_post()`, `can_delete_comment()`, `badge()`, `subtitle()` and `is_bot()`.
 - `StudentAccount` (has a `RollNumber`), `FacultyAccount`, `SocietyAccount`, `AdminAccount` and `BotAccount` (with `reply_to()`) each chain their constructor to `Account(...)` and override what differs.
-- `AccountFactory::create(tag)` turns a saved tag into the right class.
+- `Account::create(tag)` (a static factory on the base class) turns a saved tag into the right class.
 - `FollowRequest` moves Pending → Accepted or Pending → Declined only (R6).
 
 **Posts (P1–P7, X2, X4)**
 - `Post` (abstract) derives from `Likeable` and `Serializable`. It **owns its comments** (copying is deleted). `operator<` orders by time. `validate_caption()` is virtual, so each kind can tighten it.
 - `PhotoPost`, `TextPost` (1–280 characters), `CarouselPost` (1–5 pictures, `operator[]` with a range check), `PollPost` (2–4 options, one vote per user), `NoticePost` (pinned) and `LostFoundPost` (Open → Claimed by the poster only).
-- `PostDraft` is what the new-post form collects; `PostFactory` is **the one place** that decides the class. It also asks the account whether it may post a notice.
+- `PostDraft` (a plain struct in `PostFactory.h`) is what the new-post form collects; `PostFactory` is **the one place** that decides the class. It also asks the account whether it may post a notice.
 - `Comment` derives from `Likeable` and **owns its replies**, so the same code handles every nesting level (I2, I3).
 - `Likeable` is the like list shared by posts and comments.
 - `Profile` is an account plus its posts, by reference (composition). Its counts are const functions, and `operator<<` writes the export (R1, D5).
 
 **Messages (M1–M3)**
-- `Message` (abstract), `TextMessage`, `PhotoMessage` and `MessageFactory`.
+- `Message` (abstract, with the static factory `Message::create(tag)`), `TextMessage` and `PhotoMessage`.
 - `MessageStatus`: Sent → Delivered → Seen, forward only; `label()` decides what is shown (M3).
 - `Chat` owns its messages and computes `summary_for()` and `unread_for()` (M1).
 
 **Notifications (N1)**
 - `Notification` (abstract) has virtual `describe()` (its own sentence) and `target()` (where a click goes).
 - `PostNotification` stores a post Id; `LikeNotification`, `CommentNotification` and `NoticeNotification` derive from it.
-- `FollowNotification`, `FollowRequestNotification` and `FollowAcceptedNotification`, plus `NotificationFactory` and `NotificationTarget`.
+- `FollowNotification`, `FollowRequestNotification` and `FollowAcceptedNotification`, plus the static factory `Notification::create(tag)` and the `NotificationTarget` struct in `Notification.h`.
 
 **Groups (X5, X6)**
 - `Group` holds member Ids with a `GroupRole` (aggregation, no copies). A society group is open; a study group is private.
@@ -185,7 +176,7 @@ The like code never mentions notifications or the log. That is the listener arra
 
 **Badges (X8)**
 - `Badge` (abstract) has `is_earned(const Profile&)`.
-- `FirstPostBadge`, `StreakBadge(days)`, `PopularBadge(followers)` and `WellLikedBadge(likes)` **each decide for themselves**, with no ladder of if statements.
+- `FirstPostBadge` and `StreakBadge(days)` **each decide for themselves**, with no ladder of if statements.
 
 **Filters (C4)**
 - `Filter` (abstract) is a **functor**: `void operator()(Picture&) const`. `set_strength()` returns `*this`.
@@ -203,7 +194,7 @@ The like code never mentions notifications or the log. That is the listener arra
 | `ChatManager` | Chats, sending, delivery states, bot replies (M1–M3, M6) | messages.dat |
 | `NotificationManager` | Listens to events, creates notifications, keeps the unread count together with the list (N1, N2) | notifications.dat |
 | `ActivityLogger` | Listens to events, writes activity.log (N3) | activity.log |
-| `SearchEngine`, `SearchQuery`, `SearchResult` | People, posts and tag search; the tag index; ranking with `operator<` (Q1, Q2) | tags.txt |
+| `SearchEngine` | People, posts and tag search; `normalise()` and `match_score()` are the one matching rule every search box uses; the tag index (Q1, Q2) | tags.txt |
 | `GroupManager` | Society groups (created on `AccountCreated`) and study groups (X5, X6) | groups.dat |
 | `BadgeCatalog` | Owns the badges and asks each one | |
 | `ImageStore` | Every texture and picture file; save, list, delete only its own files (C2) | resources/images |
@@ -221,8 +212,8 @@ The like code never mentions notifications or the log. That is the listener arra
   - `Modal` (confirm, prompt, alert, choices) and `Toast` (T4).
 - **Views:**
   - **`PostCard`** draws the parts every post shares; `PhotoPostCard`, `TextPostCard`, `CarouselPostCard`, `PollPostCard`, `NoticePostCard` and `LostFoundPostCard` draw the body and the grid tile.
-  - `PostCardFactory` picks the card class. `PostList` (a feed) and `PostGrid` (3 columns) draw cards **through the base class**: one loop for every kind, and the same draw is used by the feed and the grid (F1, F2).
-  - **`MessageBubble`** → `TextBubble`, `PhotoBubble`, plus `BubbleFactory` (M2).
+  - `PostCard::create()` (static factory) picks the card class. `PostList` (a feed) and `PostGrid` (3 columns) draw cards **through the base class**: one loop for every kind, and the same draw is used by the feed and the grid (F1, F2).
+  - **`MessageBubble`** → `TextBubble`, `PhotoBubble`, with the static factory `MessageBubble::create()` (M2).
 - **Actions:** `Action` → `BackAction`, `NewPostAction`, `FullscreenAction` and `OverlayAction`. Shortcuts and on-screen controls run the **same objects** (T3).
 - **Screens:** `Screen` (abstract, virtual destructor) and **`ScreenManager`**, which owns the five tab screens and the stack (F3), plus:
 
@@ -293,67 +284,65 @@ record:  type tag (u8)   | record size (u32) | the object's own bytes
 
 ## 7. Feature map: handbook Id to code
 
-| Id | Feature | Main code | Tested in |
-|---|---|---|---|
-| A1 | Sign up | `Account` constructor and validators; `UserManager::sign_up_*`; `SignUpScreen` | ModelTests, ServiceTests |
-| A2 | Log in / out | `Account::check_password` (FNV-1a hash with username salt); `Session`; `LoginScreen`; `ScreenManager::log_out` | CoreTests, ServiceTests |
-| A3 | Account types | `StudentAccount`, `FacultyAccount`, `SocietyAccount`, `AdminAccount` | ModelTests |
-| A4 | Edit profile | validated setters; `UserManager::edit_profile`; `EditProfileScreen` | ModelTests |
-| A5 | Private account | `Account::content_visible_to`; `UserManager::set_private` | Model + Integration |
-| A6 | Delete account | `UserManager::delete_account` → `AccountDeleted` → every manager purges | IntegrationTests |
-| A7 | Switch account | `Session::switch_to`; `AccountSwitcherScreen`; `LoginScreen(adding)` | CoreTests |
-| P1–P4 | Post kinds | `PhotoPost`, `TextPost`, `CarouselPost::operator[]`, `PollPost::vote` | ModelTests |
-| P5 | Edit and delete | `Account::can_delete_post` (virtual); `PostManager::edit_caption/delete_post` | ServiceTests |
-| P6 | Hashtags and mentions | `TextParser`; `LinkText`; links open `TagScreen` / profile | CoreTests |
-| P7 | Time labels | `Time::label` + operators | CoreTests |
-| F1 | Home feed | `PostManager::home_feed`; `PostList` draws through `PostCard*` | ServiceTests |
-| F2 | Explore grid | `PostManager::explore`; `PostGrid` uses `draw_tile` | ServiceTests |
-| F3 | Screens and back | `Screen`, `ScreenManager` (stack, deferred changes, Esc) | screenshot run |
-| F4 | Sorting | `FeedOrder` functors | ServiceTests |
-| C1 | New post | `NewPostScreen` → `PostDraft` → `PostFactory` | ModelTests |
-| C2 | Pick a picture | drag-and-drop or the `resources/images/art` folder; `ImageStore::save_picture` copies into `posts/` | ServiceTests |
-| C3 | Crop and preview | `Picture` deep copies; `cropped_square`; Cancel drops the copy | CoreTests |
-| C4 | Filters | `Filter` functors; `FilterChain` chaining | ModelTests |
-| I1 | Like | `Likeable`; heart pop; double-click on pictures | ModelTests |
-| I2 | Comments and replies | `Comment` owns replies; `PostDetailScreen` (collapse, delete) | Model + Service |
-| I3 | Comment likes | `Comment : Likeable` | ModelTests |
-| I7 | Undo delete | `DeletePostAction`; toast with Undo | IntegrationTests |
-| R1 | Profile | `Profile`; `ProfileScreen` (counts, grid, badges) | ModelTests |
-| R2 | Follow | `Account::follow` (both sides) | ModelTests |
-| R3 | People lists | `PeopleListScreen` (one class, three modes, search box) | screenshot run |
-| R4 | Block, mute, restrict | `Account::block`; `has_muted` in the feed; `PostManager::comment_visible` | Integration |
-| R6 | Follow requests | `FollowRequest` states; `FollowRequestsScreen` | Model + Integration |
-| Q1 | Find people | `SearchEngine::find_people`, `SearchQuery::score`, `SearchResult::operator<`, `RollNumber==` | ServiceTests |
-| Q2 | Find posts and tags | `SearchEngine::find_posts/posts_with_tag`; tags.txt | ServiceTests |
-| M1 | Chat list | `Chat::summary_for/unread_for`; `ChatListScreen` | ModelTests |
-| M2 | Chat screen | `MessageBubble` family; `ChatScreen` | screenshot run |
-| M3 | Delivery status | `MessageStatus`; label under my last message | ModelTests |
-| M6 | Practice partner | `BotAccount::reply_to`; `ChatManager::update`; the bot follows back | ServiceTests |
-| N1 | Notifications | `Notification` family; `NotificationManager::on_event`; `NotificationScreen` | ServiceTests |
-| N2 | Read state | `mark_read`, `mark_all_read`, `clear` keep the count with the list | ServiceTests |
-| N3 | Activity log | `ActivityLogger` listens | IntegrationTests |
-| T1 | Theme | `Theme` static instance; Settings toggle; saved in config.txt | screenshot run |
-| T2 | Window behaviour | `Layout` column; `Widget::update` (hover, cursor, tooltip); min 360×640 | screenshot run |
-| T3 | Shortcuts | `Action` objects bound in `ScreenManager` and used by Settings and the tab bar | |
-| T4 | Toasts and dialogs | `Toast`, `Modal` | |
-| D1 | Binary files | `Serializable`, `BinaryIO` records, factories, `FileManager` | Service + Core |
-| D2 | Text files | `Config` operators; `FileManager` text formats | CoreTests |
-| D3 | Startup check | `FileError`; `Application::load_part`; one dialog | ServiceTests + manual run |
-| D5 | Export | `operator<<(ostream&, const Profile&)`; `FileManager::export_profile` | ServiceTests |
-| X1 | Roll numbers | `RollNumber` | CoreTests |
-| X2 | Notices | `NoticePost`; `PostFactory` permission; pinned banner; notification to everyone | IntegrationTests |
-| X4 | Lost and Found | `LostFoundPost::claim`; `LostFoundPostCard` | ModelTests |
-| X5 | Society pages | `SocietyAccount`; `Group` (society); `SocietyScreen` | ServiceTests |
-| X6 | Study groups | `Group` + `GroupRole`; `GroupScreen` | Model + Service |
-| X8 | Streaks and badges | `Account::record_post`; `Badge` family; `BadgeCatalog` | ModelTests |
+| Id | Feature | Main code |
+|---|---|---|
+| A1 | Sign up | `Account` constructor and validators; `UserManager::sign_up_*`; `SignUpScreen` |
+| A2 | Log in / out | `Account::check_password` (FNV-1a hash with username salt); `Session`; `LoginScreen`; `ScreenManager::log_out` |
+| A3 | Account types | `StudentAccount`, `FacultyAccount`, `SocietyAccount`, `AdminAccount` |
+| A4 | Edit profile | validated setters; `UserManager::edit_profile`; `EditProfileScreen` |
+| A5 | Private account | `Account::content_visible_to`; `UserManager::set_private` |
+| A6 | Delete account | `UserManager::delete_account` → `AccountDeleted` → every manager purges |
+| A7 | Switch account | `Session::switch_to`; `AccountSwitcherScreen`; `LoginScreen(adding)` |
+| P1–P4 | Post kinds | `PhotoPost`, `TextPost`, `CarouselPost::operator[]`, `PollPost::vote` |
+| P5 | Edit and delete | `Account::can_delete_post` (virtual); `PostManager::edit_caption/delete_post` |
+| P6 | Hashtags and mentions | `TextParser`; `LinkText`; links open `TagScreen` / profile |
+| P7 | Time labels | `Time::label` + operators |
+| F1 | Home feed | `PostManager::home_feed`; `PostList` draws through `PostCard*` |
+| F2 | Explore grid | `PostManager::explore`; `PostGrid` uses `draw_tile` |
+| F3 | Screens and back | `Screen`, `ScreenManager` (stack, deferred changes, Esc) |
+| F4 | Sorting | `FeedOrder` functors |
+| C1 | New post | `NewPostScreen` → `PostDraft` → `PostFactory` |
+| C2 | Pick a picture | drag-and-drop or the `resources/images/art` folder; `ImageStore::save_picture` copies into `posts/` |
+| C3 | Crop and preview | `Picture` deep copies; `cropped_square`; Cancel drops the copy |
+| C4 | Filters | `Filter` functors; `FilterChain` chaining |
+| I1 | Like | `Likeable`; heart pop; double-click on pictures |
+| I2 | Comments and replies | `Comment` owns replies; `PostDetailScreen` (collapse, delete) |
+| I3 | Comment likes | `Comment : Likeable` |
+| I7 | Undo delete | `DeletePostAction`; toast with Undo |
+| R1 | Profile | `Profile`; `ProfileScreen` (counts, grid, badges) |
+| R2 | Follow | `Account::follow` (both sides) |
+| R3 | People lists | `PeopleListScreen` (one class, three modes, search box) |
+| R4 | Block, mute, restrict | `Account::block`; `has_muted` in the feed; `PostManager::comment_visible` |
+| R6 | Follow requests | `FollowRequest` states; `FollowRequestsScreen` |
+| Q1 | Find people | `SearchEngine::find_people`, `SearchEngine::match_score`, `RollNumber==` |
+| Q2 | Find posts and tags | `SearchEngine::find_posts/posts_with_tag`; tags.txt |
+| M1 | Chat list | `Chat::summary_for/unread_for`; `ChatListScreen` |
+| M2 | Chat screen | `MessageBubble` family; `ChatScreen` |
+| M3 | Delivery status | `MessageStatus`; label under my last message |
+| M6 | Practice partner | `BotAccount::reply_to`; `ChatManager::update`; the bot follows back |
+| N1 | Notifications | `Notification` family; `NotificationManager::on_event`; `NotificationScreen` |
+| N2 | Read state | `mark_read`, `mark_all_read`, `clear` keep the count with the list |
+| N3 | Activity log | `ActivityLogger` listens |
+| T1 | Theme | `Theme` static instance; Settings toggle; saved in config.txt |
+| T2 | Window behaviour | `Layout` column; `Widget::update` (hover, cursor, tooltip); min 360×640 |
+| T3 | Shortcuts | `Action` objects bound in `ScreenManager` and used by Settings and the tab bar |
+| T4 | Toasts and dialogs | `Toast`, `Modal` |
+| D1 | Binary files | `Serializable`, `BinaryIO` records, factories, `FileManager` |
+| D2 | Text files | `Config` operators; `FileManager` text formats |
+| D3 | Startup check | `FileError`; `Application::load_part`; one dialog |
+| D5 | Export | `operator<<(ostream&, const Profile&)`; `FileManager::export_profile` |
+| X1 | Roll numbers | `RollNumber` |
+| X2 | Notices | `NoticePost`; `PostFactory` permission; pinned banner; notification to everyone |
+| X4 | Lost and Found | `LostFoundPost::claim`; `LostFoundPostCard` |
+| X5 | Society pages | `SocietyAccount`; `Group` (society); `SocietyScreen` |
+| X6 | Study groups | `Group` + `GroupRole`; `GroupScreen` |
+| X8 | Streaks and badges | `Account::record_post`; `Badge` family; `BadgeCatalog` |
 
 ---
 
 ## 8. Integration rules (section 7) and course techniques (6.14)
 
 ### Integration rules
-
-Each rule has its own test in [tests/IntegrationTests.cpp](tests/IntegrationTests.cpp).
 
 | Rule | How |
 |---|---|
@@ -376,7 +365,7 @@ Each rule has its own test in [tests/IntegrationTests.cpp](tests/IntegrationTest
 | `static` members | `next_id_` of every record class; `Theme::current_`; `TextBox::focused_`; `Input` |
 | `this` and method chaining | `FilterChain::grayscale(...).brightness(...)`; `Filter::set_strength` returns `*this` |
 | Copy constructor, assignment, deep copy | `Picture` (rule of five), `FilterChain` (rule of three, `clone()`) |
-| Operator overloading | `Time` operators; `Post::operator<`; `CarouselPost::operator[]`; `Filter::operator()`; `FeedOrder::operator()`; `SearchResult::operator<`; `RollNumber==` |
+| Operator overloading | `Time` operators; `Post::operator<`; `CarouselPost::operator[]`; `Filter::operator()`; `FeedOrder::operator()`; `RollNumber==` |
 | Non-member / friend operators | `operator<<` for `Time`, `Config`, `Profile`, `RollNumber`; `operator>>` for `Config`; friend comparisons |
 | Functors | `FeedOrder` family, `Filter` family |
 | Composition / aggregation | `Post` owns `Comment`s; `Comment` owns replies; `Chat` owns `Message`s; `Profile` refers to an account and its posts; `Group` holds member Ids |
@@ -399,8 +388,6 @@ These items are **optional** in the handbook. Their screen elements are left out
 - unsend/react (M4), message requests (M5), usage reminder (T5), backup (D4);
 - time capsule (X7), calm mode (X9), and every bonus item (section 9).
 
-The bell's unread count is shown because it is cheap, but optional feature F6 (the bar *hearing* about new notifications) is not claimed.
-
 **Other notes:**
 
 - **Password hashing** is FNV-1a with the username as salt. That is fine for the course; bonus item B6 would replace it.
@@ -409,16 +396,13 @@ The bell's unread count is shown because it is cheap, but optional feature F6 (t
 
 ---
 
-## 10. Testing
+## 10. Checking it works
 
 | What | How |
 |---|---|
-| Unit and integration tests | `FASTagramTests` (premake project). 49 tests, 346 checks: `CoreTests.cpp`, `ModelTests.cpp`, `ServiceTests.cpp`, `IntegrationTests.cpp`. `TestWorld.h` wires the managers exactly as `Application` does. |
-| Screen check | `OOP_Project --data <tmp> --screenshots <dir>` saves 24 screenshots (light, dark, overlay, wide window). |
 | Damage check | Truncate a `.dat` file and start the app: a dialog names the file, it becomes `*.damaged`, and the app continues. |
+| Fresh start | Delete the `data/` folder and start the app: the sample campus is created again. |
 | Static checks run in review | strict C++17 (`-std=c++17 -Wpedantic -Wshadow`, zero warnings), the layer rule (grep), one class per file and file name = class name. |
-
-Run a subset of the tests by name: `FASTagramTests Rule:` or `FASTagramTests X6`.
 
 ---
 

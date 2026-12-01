@@ -77,14 +77,14 @@ void ExploreScreen::update(float seconds) {
     } else {
         people_label_y_ = y + 6.0f;
         y += 32.0f;
-        for (const SearchResult& result : ctx_.search.find_people(query, ctx_.my_id())) {
+        for (Account* account : ctx_.search.find_people(query, ctx_.my_id())) {
             const Rectangle row{c.x, y, c.width, 58.0f};
-            people_.push_back(PersonRow{result.account(), row});
+            people_.push_back(PersonRow{account, row});
             if (Input::hover(row)) {
                 Input::request_cursor(MOUSE_CURSOR_POINTING_HAND);
             }
             if (Input::clicked(row)) {
-                screens_.open_profile(result.account()->id());
+                screens_.open_profile(account->id());
             }
             y += 58.0f;
             if (people_.size() >= 8) break;

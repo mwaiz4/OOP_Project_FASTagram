@@ -2,13 +2,13 @@
 
 #include "core/FileError.h"
 #include "core/RollNumber.h"
+#include "core/TextParser.h"
 #include "models/Account.h"
 #include "models/Post.h"
 #include "models/StudentAccount.h"
 #include "services/FileManager.h"
 #include "services/NewestFirstOrder.h"
 #include "services/PostManager.h"
-#include "services/SearchQuery.h"
 #include "services/UserManager.h"
 
 #include <algorithm>
@@ -16,39 +16,71 @@
 SearchEngine::SearchEngine(UserManager& users, PostManager& posts)
     : users_(users), posts_(posts), changed_(false) {}
 
-std::vector<SearchResult> SearchEngine::find_people(const std::string& text, int viewer_id) const {
-    const SearchQuery query(text);
-    std::vector<SearchResult> results;
+std::string SearchEngine::normalise(const std::string& text) {
+    std::string query = TextParser::lower(TextParser::trim(text));
+    while (!query.empty() && (query[0] == '@' || query[0] == '#')) {
+        query.erase(0, 1);
+    }
+    return query;
+}
+
+int SearchEngine::match_score(const std::string& query, const std::string& field) {
+    if (query.empty()) {
+        return 0;
+    }
+    const std::string value = TextParser::lower(field);
+    if (value == query) {
+        return 3;
+    }
+    if (value.rfind(query, 0) == 0) {
+        return 2;
+    }
+    return value.find(query) != std::string::npos ? 1 : 0;
+}
+
+std::vector<Account*> SearchEngine::find_people(const std::string& text, int viewer_id) const {
+    const std::string query = normalise(text);
+    std::vector<Account*> results;
     if (query.empty()) {
         return results;
     }
+    std::vector<std::pair<int, Account*>> scored;  // score, account
     const Account* viewer = users_.find(viewer_id);
     for (Account* account : users_.all()) {
         if (account->is_hidden_from(viewer)) {
             continue;  // blocked people never appear in search
         }
-        int score = std::max(query.score(account->username()), query.score(account->display_name()));
+        int score = std::max(match_score(query, account->username()), match_score(query, account->display_name()));
         const auto* student = dynamic_cast<const StudentAccount*>(account);
-        if (student != nullptr && RollNumber::is_valid(query.text()) &&
-            student->roll_number() == RollNumber(query.text())) {
+        if (student != nullptr && RollNumber::is_valid(query) &&
+            student->roll_number() == RollNumber(query)) {
             score = 3;  // a roll number matches exactly through RollNumber's ==
         }
         if (score > 0) {
-            results.emplace_back(account, score);
+            scored.emplace_back(score, account);
         }
     }
-    std::sort(results.begin(), results.end());  // SearchResult's operator<
+    // Higher score first, then alphabetical by username.
+    std::sort(scored.begin(), scored.end(), [](const std::pair<int, Account*>& a, const std::pair<int, Account*>& b) {
+        if (a.first != b.first) {
+            return a.first > b.first;
+        }
+        return a.second->username() < b.second->username();
+    });
+    for (const auto& entry : scored) {
+        results.push_back(entry.second);
+    }
     return results;
 }
 
 std::vector<Post*> SearchEngine::find_posts(const std::string& text, int viewer_id) const {
-    const SearchQuery query(text);
+    const std::string query = normalise(text);
     std::vector<Post*> results;
     if (query.empty()) {
         return results;
     }
     for (Post* post : posts_.all()) {
-        if (posts_.can_view(*post, viewer_id) && query.score(post->search_text()) > 0) {
+        if (posts_.can_view(*post, viewer_id) && match_score(query, post->search_text()) > 0) {
             results.push_back(post);
         }
     }
@@ -59,13 +91,13 @@ std::vector<Post*> SearchEngine::find_posts(const std::string& text, int viewer_
 }
 
 std::vector<std::string> SearchEngine::find_tags(const std::string& text) const {
-    const SearchQuery query(text);
+    const std::string query = normalise(text);
     std::vector<std::string> results;
     if (query.empty()) {
         return results;
     }
     for (const auto& entry : tags_) {
-        if (!entry.second.empty() && query.score(entry.first) >= 1) {
+        if (!entry.second.empty() && match_score(query, entry.first) >= 1) {
             results.push_back(entry.first);
         }
     }
@@ -74,7 +106,7 @@ std::vector<std::string> SearchEngine::find_tags(const std::string& text) const 
 
 std::vector<Post*> SearchEngine::posts_with_tag(const std::string& tag, int viewer_id) const {
     std::vector<Post*> results;
-    const auto found = tags_.find(SearchQuery(tag).text());
+    const auto found = tags_.find(normalise(tag));
     if (found == tags_.end()) {
         return results;
     }

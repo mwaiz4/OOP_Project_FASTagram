@@ -6,7 +6,7 @@
 #include "core/Theme.h"
 #include "models/Account.h"
 #include "models/Chat.h"
-#include "models/NotificationTarget.h"
+#include "models/Notification.h"
 #include "services/AppContext.h"
 #include "services/ChatManager.h"
 #include "services/NotificationManager.h"
@@ -362,14 +362,12 @@ void ScreenManager::update_bars(float seconds) {
     }
     const Rectangle bar = Layout::bottom_bar();
     const float slot = bar.width / 5.0f;
-    const int unread = ctx_.notifications.unread_count(ctx_.my_id());
     for (std::size_t i = 0; i < tab_buttons_.size(); ++i) {
         IconButton& button = tab_buttons_[i];
         button.set_bounds(Rectangle{bar.x + slot * static_cast<float>(i) + (slot - 48.0f) / 2.0f, bar.y + 6.0f,
                                     48.0f, 48.0f});
         const bool active = stack_.empty() && static_cast<std::size_t>(tab_) == i;
         button.set_filled(active);
-        button.set_badge(i == static_cast<std::size_t>(Tab::Notifications) ? unread : 0);
         button.update(seconds);
         if (button.clicked()) {
             if (i == static_cast<std::size_t>(Tab::NewPost)) {

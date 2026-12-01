@@ -1,16 +1,12 @@
 #include "services/BadgeCatalog.h"
 
 #include "models/FirstPostBadge.h"
-#include "models/PopularBadge.h"
 #include "models/StreakBadge.h"
-#include "models/WellLikedBadge.h"
 
 BadgeCatalog::BadgeCatalog() {
     badges_.push_back(new FirstPostBadge());
     badges_.push_back(new StreakBadge(3));
     badges_.push_back(new StreakBadge(7));
-    badges_.push_back(new PopularBadge(5));
-    badges_.push_back(new WellLikedBadge(10));
 }
 
 BadgeCatalog::~BadgeCatalog() {

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "services/SearchResult.h"
 #include "ui/screens/Screen.h"
 #include "ui/views/PostGrid.h"
 #include "ui/widgets/Chip.h"

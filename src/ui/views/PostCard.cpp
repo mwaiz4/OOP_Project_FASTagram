@@ -3,7 +3,13 @@
 #include "core/AppError.h"
 #include "core/Theme.h"
 #include "models/Account.h"
+#include "models/CarouselPost.h"
+#include "models/LostFoundPost.h"
+#include "models/NoticePost.h"
+#include "models/PhotoPost.h"
+#include "models/PollPost.h"
 #include "models/Post.h"
+#include "models/TextPost.h"
 #include "services/AppContext.h"
 #include "services/PostManager.h"
 #include "services/UserManager.h"
@@ -11,6 +17,14 @@
 #include "ui/Paint.h"
 #include "ui/Typography.h"
 #include "ui/screens/ScreenManager.h"
+#include "ui/views/CarouselPostCard.h"
+#include "ui/views/LostFoundPostCard.h"
+#include "ui/views/NoticePostCard.h"
+#include "ui/views/PhotoPostCard.h"
+#include "ui/views/PollPostCard.h"
+#include "ui/views/TextPostCard.h"
+
+#include <stdexcept>
 
 PostCard::PostCard(AppContext& ctx, ScreenManager& screens, Post& post)
     : ctx_(ctx), screens_(screens), post_(post), pop_(0.0f), avatar_(ctx.images),
@@ -205,4 +219,16 @@ void PostCard::draw_tile_label(Rectangle tile, const std::string& text) const {
     const Theme& theme = Theme::get();
     Typography::draw_wrapped(Typography::ellipsize(text, 13.0f, (tile.width - 16.0f) * 3.0f), tile.x + 8.0f,
                              tile.y + 8.0f, tile.width - 16.0f, 13.0f, theme.text);
+}
+
+PostCard* PostCard::create(AppContext& ctx, ScreenManager& screens, Post& post) {
+    switch (post.type()) {
+    case PostType::Photo: return new PhotoPostCard(ctx, screens, static_cast<PhotoPost&>(post));
+    case PostType::Text: return new TextPostCard(ctx, screens, static_cast<TextPost&>(post));
+    case PostType::Carousel: return new CarouselPostCard(ctx, screens, static_cast<CarouselPost&>(post));
+    case PostType::Poll: return new PollPostCard(ctx, screens, static_cast<PollPost&>(post));
+    case PostType::Notice: return new NoticePostCard(ctx, screens, static_cast<NoticePost&>(post));
+    case PostType::LostFound: return new LostFoundPostCard(ctx, screens, static_cast<LostFoundPost&>(post));
+    }
+    throw std::logic_error("No card for this kind of post");
 }

@@ -25,6 +25,11 @@ enum class AccountType : std::uint8_t {
 // and answer permission questions in their own way (A3, P5).
 class Account : public Serializable {
 public:
+    // Factory (D1): turns the type tag of a users.dat record into the right
+    // derived class; the empty object then reads the rest itself. Caller owns
+    // the result. Throws std::runtime_error on an unknown tag (damaged file).
+    static Account* create(std::uint8_t type_tag);
+
     static constexpr std::size_t kMinUsername = 3;
     static constexpr std::size_t kMaxUsername = 20;
     static constexpr std::size_t kMaxDisplayName = 40;

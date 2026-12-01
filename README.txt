@@ -11,8 +11,7 @@ Visual Studio 2026: run build-VisualStudio2026.bat and open OOP_Project.slnx.
 MinGW-w64:          run build-MinGW-W64.bat, then mingw32-make config=debug_x64
 
 The first premake run downloads raylib into build/external. Run premake again
-after adding a .cpp file. The solution also contains FASTagramTests, the
-automated tests (core, models and services, no window needed).
+after adding a .cpp file.
 
 Running
 -------
@@ -22,8 +21,6 @@ and creates a sample campus. Sample accounts: ayesha, hamza.k, sara, bilal,
 drkhan, robotics, admin - password: password123. Delete the data folder to
 start again.
 
-Options:  --data <folder>         use another data folder
-          --screenshots <folder>  save a picture of every screen and exit
 Keyboard: Esc back, Ctrl+N new post, F11 full screen, F1 layout overlay
 
 Layers (src/)

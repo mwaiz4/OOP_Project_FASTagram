@@ -13,7 +13,6 @@
 #include "ui/Paint.h"
 #include "ui/Typography.h"
 #include "ui/screens/ScreenManager.h"
-#include "ui/views/BubbleFactory.h"
 #include "ui/views/MessageBubble.h"
 
 namespace {
@@ -65,7 +64,7 @@ void ChatScreen::rebuild(Chat& chat) {
     const int me = ctx_.my_id();
     for (const Message* message : chat.messages()) {
         // Each kind of message brings its own bubble; the screen does not ask which.
-        bubbles_.emplace_back(BubbleFactory::create(ctx_, *message, message->sender_id() == me));
+        bubbles_.emplace_back(MessageBubble::create(ctx_, *message, message->sender_id() == me));
     }
 }
 

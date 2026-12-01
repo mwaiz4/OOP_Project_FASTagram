@@ -28,9 +28,7 @@ class ScreenManager;
 // manager reports a change, and saved once more when the program closes.
 class Application {
 public:
-    // data_dir: where the .dat and .txt files live. screenshot_dir: when not
-    // empty, the app walks through its screens, saves a PNG of each and exits.
-    explicit Application(const std::string& data_dir = "data", const std::string& screenshot_dir = "");
+    Application();
     ~Application();
 
     // Exactly one Application owns the window, so it cannot be copied.
@@ -47,7 +45,6 @@ private:
     void save_changed();
     void save_all();
     void frame(float seconds);
-    void run_screenshots();
     void set_window_icon();
 
     // Moves the working directory to the folder that holds resources/, so
@@ -74,7 +71,6 @@ private:
     std::unique_ptr<ScreenManager> screens_;  // created after the window, destroyed before it closes
 
     std::vector<std::string> startup_errors_;
-    std::string screenshot_dir_;
     float save_timer_;
     bool dark_seen_;
 };

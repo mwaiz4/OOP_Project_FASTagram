@@ -5,7 +5,6 @@
 #include "ui/Input.h"
 #include "ui/screens/ScreenManager.h"
 #include "ui/views/PostCard.h"
-#include "ui/views/PostCardFactory.h"
 #include "ui/widgets/ScrollView.h"
 
 PostGrid::PostGrid(AppContext& ctx, ScreenManager& screens)
@@ -32,7 +31,7 @@ void PostGrid::set_posts(const std::vector<Post*>& posts) {
     posts_ = posts;
     ids_ = ids;
     for (Post* post : posts_) {
-        cards_.push_back(PostCardFactory::create(ctx_, screens_, *post));
+        cards_.push_back(PostCard::create(ctx_, screens_, *post));
     }
 }
 

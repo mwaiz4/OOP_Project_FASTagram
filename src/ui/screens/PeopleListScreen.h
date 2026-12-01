@@ -1,6 +1,5 @@
 #pragma once
 
-#include "ui/screens/PeopleMode.h"
 #include "ui/screens/Screen.h"
 #include "ui/widgets/Button.h"
 #include "ui/widgets/ScrollView.h"
@@ -8,6 +7,9 @@
 
 #include <string>
 #include <vector>
+
+// Which list a PeopleListScreen shows (R3, X5). One class, several instances.
+enum class PeopleMode { Followers, Following, Members };
 
 class Account;
 

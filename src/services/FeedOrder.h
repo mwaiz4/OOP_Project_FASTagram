@@ -15,6 +15,6 @@ public:
     // true when a should appear above b.
     virtual bool operator()(const Post* a, const Post* b) const = 0;
     // Lets an order leave posts out; the default keeps everything.
-    virtual bool keep(const Post& post, const Account& viewer) const;
+    virtual bool keep(const Post&, const Account&) const { return true; }
     virtual std::string name() const = 0;
 };

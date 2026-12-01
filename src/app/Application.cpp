@@ -1,7 +1,6 @@
 #include "app/Application.h"
 
 #include "raylib.h"
-#include "rlgl.h"
 
 #include "core/FileError.h"
 #include "core/Theme.h"
@@ -14,20 +13,18 @@
 #include "models/Notification.h"
 #include "models/Post.h"
 #include "services/SampleData.h"
-#include "ui/Layout.h"
 #include "ui/Typography.h"
 #include "ui/screens/ScreenManager.h"
 
 #include <algorithm>
-#include <cstdio>
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
 
 namespace fs = std::filesystem;
 
-Application::Application(const std::string& data_dir, const std::string& screenshot_dir)
-    : files_(data_dir),
+Application::Application()
+    : files_("data"),
       users_(events_),
       posts_(users_, images_, events_),
       chats_(users_, events_),
@@ -36,7 +33,6 @@ Application::Application(const std::string& data_dir, const std::string& screens
       groups_(users_, events_),
       logger_(files_, users_),
       ctx_{session_, events_, files_, images_, users_, posts_, chats_, notifications_, search_, groups_, badges_},
-      screenshot_dir_(screenshot_dir),
       save_timer_(0.0f),
       dark_seen_(false) {
     find_project_root();
@@ -209,10 +205,6 @@ void Application::frame(float seconds) {
 }
 
 void Application::run() {
-    if (!screenshot_dir_.empty()) {
-        run_screenshots();
-        return;
-    }
     while (!WindowShouldClose()) {
         frame(GetFrameTime());
     }
@@ -226,96 +218,6 @@ void Application::set_window_icon() {
         SetWindowIcon(icon);
         UnloadImage(icon);
     }
-}
-
-void Application::run_screenshots() {
-    std::error_code error;
-    fs::create_directories(screenshot_dir_, error);
-    int shot = 0;
-    const auto capture = [&](const std::string& name) {
-        for (int i = 0; i < 40; ++i) {
-            frame(1.0f / 60.0f);
-        }
-        screens_->update(0.0f);
-        BeginDrawing();
-        screens_->draw();
-        rlDrawRenderBatchActive();
-        Image image = LoadImageFromScreen();
-        EndDrawing();
-        char prefix[8];
-        std::snprintf(prefix, sizeof(prefix), "%02d_", ++shot);
-        const std::string path = (fs::path(screenshot_dir_) / (prefix + name + ".png")).string();
-        ExportImage(image, path.c_str());
-        UnloadImage(image);
-    };
-    const auto me = [this]() { return ctx_.my_id(); };
-    const auto first_post_of = [this](const std::string& username) {
-        const Account* account = users_.find_by_username(username);
-        const auto list = account != nullptr ? posts_.posts_by(account->id(), account->id()) : std::vector<Post*>();
-        return list.empty() ? 0 : list.front()->id();  // newest
-    };
-
-    capture("login");
-    screens_->open_signup();
-    capture("signup");
-    const Account* ayesha = users_.find_by_username("ayesha");
-    session_.log_in(ayesha->id());
-    screens_->show_main();
-    capture("home");
-    screens_->go_tab(Tab::Explore);
-    capture("explore");
-    screens_->go_tab(Tab::NewPost);
-    capture("new_post");
-    screens_->go_tab(Tab::Home);
-    screens_->open_post(first_post_of("ayesha"));
-    SetWindowSize(480, 1300);  // tall enough to show the nested comments
-    capture("post_and_comments");
-    SetWindowSize(480, 820);
-    screens_->go_tab(Tab::Profile);
-    capture("profile");
-    screens_->open_chats();
-    capture("chat_list");
-    if (Chat* chat = chats_.find_between(me(), users_.find_by_username("hamza.k")->id())) {
-        screens_->open_chat(chat->id());
-        capture("chat");
-    }
-    screens_->go_tab(Tab::Notifications);
-    capture("notifications");
-    screens_->go_tab(Tab::Home);
-    screens_->open_campus();
-    capture("campus_board");
-    screens_->open_settings();
-    capture("settings");
-    screens_->open_society(users_.find_by_username("robotics")->id());
-    capture("society");
-    screens_->open_people(me(), PeopleMode::Followers);
-    capture("followers");
-    screens_->open_groups();
-    capture("groups");
-    if (!groups_.study_groups_for(me()).empty()) {
-        screens_->open_group(groups_.study_groups_for(me()).front()->id());
-        capture("study_group");
-    }
-    screens_->open_tag("campus");
-    capture("tag_page");
-    screens_->open_edit_profile();
-    capture("edit_profile");
-    screens_->open_profile(users_.find_by_username("sara")->id());
-    capture("private_profile");
-    screens_->open_requests();
-    capture("follow_requests");
-    Theme::set_dark(true);
-    screens_->go_tab(Tab::Home);
-    capture("home_dark");
-    screens_->open_post(first_post_of("hamza.k"));
-    capture("dark_post");
-    Theme::set_dark(false);
-    Layout::toggle_overlay();
-    screens_->go_tab(Tab::Home);
-    capture("layout_overlay");
-    Layout::toggle_overlay();
-    SetWindowSize(900, 700);
-    capture("wide_window");
 }
 
 void Application::find_project_root() {

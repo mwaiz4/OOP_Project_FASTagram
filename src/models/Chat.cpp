@@ -3,7 +3,6 @@
 #include "core/BinaryIO.h"
 #include "core/ValidationError.h"
 #include "models/Message.h"
-#include "models/MessageFactory.h"
 
 #include <algorithm>
 #include <stdexcept>
@@ -129,7 +128,7 @@ void Chat::read(std::istream& in) {
     }
     for (std::uint32_t i = 0; i < count; ++i) {
         std::string bytes;
-        Message* message = MessageFactory::create(BinaryIO::read_record(in, bytes));
+        Message* message = Message::create(BinaryIO::read_record(in, bytes));
         try {
             BinaryIO::read_into(bytes, *message);
             add(message);

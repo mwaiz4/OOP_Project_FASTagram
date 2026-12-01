@@ -8,7 +8,6 @@
 #include "models/NoticePost.h"
 #include "models/PhotoPost.h"
 #include "models/PollPost.h"
-#include "models/PostDraft.h"
 #include "models/TextPost.h"
 
 #include <stdexcept>

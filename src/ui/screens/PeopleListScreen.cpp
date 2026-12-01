@@ -5,7 +5,7 @@
 #include "models/Group.h"
 #include "services/AppContext.h"
 #include "services/GroupManager.h"
-#include "services/SearchQuery.h"
+#include "services/SearchEngine.h"
 #include "services/UserManager.h"
 #include "ui/Input.h"
 #include "ui/Paint.h"
@@ -88,10 +88,11 @@ void PeopleListScreen::update(float seconds) {
     scroll_.update(seconds);
     scroll_.begin_input();
     rows_.clear();
-    const SearchQuery query(filter_.text());
+    const std::string query = SearchEngine::normalise(filter_.text());
     float y = scroll_.content_top();
     for (Account* account : people()) {
-        if (!query.empty() && query.score(account->username()) == 0 && query.score(account->display_name()) == 0) {
+        if (!query.empty() && SearchEngine::match_score(query, account->username()) == 0 &&
+            SearchEngine::match_score(query, account->display_name()) == 0) {
             continue;
         }
         Row row{account, Rectangle{c.x, y, c.width, 60.0f}, {}, "", "", {}};

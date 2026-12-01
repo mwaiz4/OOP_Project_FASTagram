@@ -1,7 +1,7 @@
 #pragma once
 
 #include "models/Post.h"
-#include "ui/screens/PeopleMode.h"
+#include "ui/screens/PeopleListScreen.h"
 #include "ui/widgets/IconButton.h"
 #include "ui/widgets/Modal.h"
 #include "ui/widgets/Toast.h"

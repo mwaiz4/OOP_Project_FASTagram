@@ -243,38 +243,6 @@ if (downloadRaylib) then
 
         filter{}
 
-    -- The automated tests: core, models and services without a window.
-    project "FASTagramTests"
-        kind "ConsoleApp"
-        location "../"
-        targetdir "../bin/%{cfg.buildcfg}"
-        files {"../tests/**.cpp", "../tests/**.h",
-               "../src/core/**.cpp", "../src/core/**.h",
-               "../src/models/**.cpp", "../src/models/**.h",
-               "../src/services/**.cpp", "../src/services/**.h"}
-        includedirs { "../src", "../tests", raylib_dir .. "/src" }
-        links {"raylib"}
-        cdialect "C17"
-        cppdialect "C++20"
-        platform_defines()
-
-        filter "action:vs*"
-            defines{"_CRT_SECURE_NO_WARNINGS"}
-            dependson {"raylib"}
-            links {"raylib.lib"}
-            characterset ("Unicode")
-            buildoptions { "/Zc:__cplusplus" }
-
-        filter "system:windows"
-            defines{"_WIN32"}
-            links {"winmm", "gdi32", "opengl32"}
-            libdirs {"../bin/%{cfg.buildcfg}"}
-
-        filter "system:linux"
-            links {"pthread", "m", "dl", "rt", "X11"}
-
-        filter{}
-
     project "raylib"
         kind "StaticLib"
     

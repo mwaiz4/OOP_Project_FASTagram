@@ -2,8 +2,11 @@
 
 #include "core/BinaryIO.h"
 #include "core/ValidationError.h"
+#include "models/PhotoMessage.h"
+#include "models/TextMessage.h"
 
 #include <stdexcept>
+#include <string>
 
 int Message::next_id_ = 1;
 
@@ -49,4 +52,12 @@ void Message::read(std::istream& in) {
     if (id_ <= 0 || chat_id_ <= 0 || sender_id_ <= 0) {
         throw std::runtime_error("Damaged message record");
     }
+}
+
+Message* Message::create(std::uint8_t type_tag) {
+    switch (static_cast<MessageType>(type_tag)) {
+    case MessageType::Text: return new TextMessage();
+    case MessageType::Photo: return new PhotoMessage();
+    }
+    throw std::runtime_error("Unknown message type tag " + std::to_string(type_tag));
 }

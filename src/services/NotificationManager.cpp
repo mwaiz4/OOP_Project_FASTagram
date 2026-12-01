@@ -8,7 +8,7 @@
 #include "models/FollowRequestNotification.h"
 #include "models/LikeNotification.h"
 #include "models/NoticeNotification.h"
-#include "models/NotificationFactory.h"
+#include "models/Notification.h"
 #include "services/FileManager.h"
 #include "services/UserManager.h"
 
@@ -201,7 +201,7 @@ void NotificationManager::load(const FileManager& files) {
             const std::uint32_t count = BinaryIO::read_header(in);
             for (std::uint32_t i = 0; i < count; ++i) {
                 std::string bytes;
-                Notification* notification = NotificationFactory::create(BinaryIO::read_record(in, bytes));
+                Notification* notification = Notification::create(BinaryIO::read_record(in, bytes));
                 loaded.push_back(notification);
                 BinaryIO::read_into(bytes, *notification);
             }

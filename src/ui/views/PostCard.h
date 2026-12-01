@@ -16,6 +16,11 @@ struct AppContext;
 // they never check which kind of post they show (F1, F2).
 class PostCard {
 public:
+    // Factory: the one place that picks the view class for a post. Feeds
+    // hold the result through this base and never look at the kind again.
+    // Caller owns the result.
+    static PostCard* create(AppContext& ctx, ScreenManager& screens, Post& post);
+
     PostCard(AppContext& ctx, ScreenManager& screens, Post& post);
     virtual ~PostCard();
 

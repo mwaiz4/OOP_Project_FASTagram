@@ -6,7 +6,7 @@
 #include "core/PermissionError.h"
 #include "core/RollNumber.h"
 #include "core/ValidationError.h"
-#include "models/AccountFactory.h"
+#include "models/Account.h"
 #include "models/BotAccount.h"
 #include "models/FacultyAccount.h"
 #include "models/FollowRequest.h"
@@ -499,7 +499,7 @@ void UserManager::load(const FileManager& files) {
             const std::uint32_t count = BinaryIO::read_header(in);
             for (std::uint32_t i = 0; i < count; ++i) {
                 std::string bytes;
-                Account* account = AccountFactory::create(BinaryIO::read_record(in, bytes));
+                Account* account = Account::create(BinaryIO::read_record(in, bytes));
                 loaded.push_back(account);
                 BinaryIO::read_into(bytes, *account);
             }

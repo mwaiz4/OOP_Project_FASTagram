@@ -10,6 +10,10 @@ struct AppContext;
 // chat screen never checks which kind it holds.
 class MessageBubble {
 public:
+    // Factory: picks the bubble view for a message kind, in one place.
+    // Caller owns the result.
+    static MessageBubble* create(AppContext& ctx, const Message& message, bool mine);
+
     MessageBubble(AppContext& ctx, const Message& message, bool mine);
     virtual ~MessageBubble();
 

@@ -2,10 +2,16 @@
 
 #include "core/Serializable.h"
 #include "core/Time.h"
-#include "models/NotificationTarget.h"
 
 #include <cstdint>
 #include <string>
+
+// Where a notification leads when it is clicked (N1).
+struct NotificationTarget {
+    enum class Kind { None, Post, Profile, Chat, FollowRequests, CampusBoard };
+    Kind kind = Kind::None;
+    int id = 0;
+};
 
 enum class NotificationKind : std::uint8_t {
     Like = 1,
@@ -20,6 +26,10 @@ enum class NotificationKind : std::uint8_t {
 // each kind writes its own sentence and decides where its click leads.
 class Notification : public Serializable {
 public:
+    // Factory (D1): turns the type tag of a saved notification into the
+    // right derived class. Caller owns the result.
+    static Notification* create(std::uint8_t type_tag);
+
     Notification();
     Notification(int recipient_id, int actor_id, const Time& created);
     ~Notification() override;

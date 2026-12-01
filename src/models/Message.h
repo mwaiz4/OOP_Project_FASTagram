@@ -14,6 +14,10 @@ enum class MessageType : std::uint8_t { Text = 1, Photo = 2 };
 // view draws each kind in its own way.
 class Message : public Serializable {
 public:
+    // Factory (D1): turns the type tag of a saved message into the right
+    // derived class. Caller owns the result.
+    static Message* create(std::uint8_t type_tag);
+
     Message();
     Message(int chat_id, int sender_id, const Time& sent);
     ~Message() override;

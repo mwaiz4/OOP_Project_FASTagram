@@ -3,7 +3,7 @@
 #include "core/Theme.h"
 #include "models/Group.h"
 #include "models/Post.h"
-#include "models/PostDraft.h"
+#include "models/PostFactory.h"
 #include "services/AppContext.h"
 #include "services/GroupManager.h"
 #include "services/PostManager.h"

@@ -7,8 +7,8 @@
 // when its time runs out.
 class UndoableAction {
 public:
-    explicit UndoableAction(float seconds);
-    virtual ~UndoableAction();
+    explicit UndoableAction(float seconds) : remaining_(seconds) {}
+    virtual ~UndoableAction() = default;
 
     UndoableAction(const UndoableAction&) = delete;
     UndoableAction& operator=(const UndoableAction&) = delete;
@@ -18,8 +18,11 @@ public:
     virtual std::string description() const = 0;
 
     // Counts down; returns true once the time has run out.
-    bool tick(float seconds);
-    float remaining() const;
+    bool tick(float seconds) {
+        remaining_ -= seconds;
+        return remaining_ <= 0.0f;
+    }
+    float remaining() const { return remaining_; }
 
 private:
     float remaining_;

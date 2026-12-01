@@ -12,7 +12,6 @@
 #include "ui/Typography.h"
 #include "ui/screens/ScreenManager.h"
 #include "ui/views/PostCard.h"
-#include "ui/views/PostCardFactory.h"
 #include "ui/widgets/Avatar.h"
 
 #include <algorithm>
@@ -120,7 +119,7 @@ void PostDetailScreen::update(float seconds) {
         return;
     }
     if (!card_ || &card_->post() != post_) {
-        card_.reset(PostCardFactory::create(ctx_, screens_, *post_));
+        card_.reset(PostCard::create(ctx_, screens_, *post_));
         card_->set_in_detail(true);
     }
     if (replying_to_ != 0 && post_->find_comment(replying_to_) == nullptr) {

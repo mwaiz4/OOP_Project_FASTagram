@@ -29,13 +29,13 @@ void ChatListScreen::update(float seconds) {
     people_.clear();
     float y = scroll_.content_top();
     if (!search_.text().empty()) {
-        for (const SearchResult& result : ctx_.search.find_people(search_.text(), ctx_.my_id())) {
-            if (result.account()->id() == ctx_.my_id()) continue;
+        for (Account* account : ctx_.search.find_people(search_.text(), ctx_.my_id())) {
+            if (account->id() == ctx_.my_id()) continue;
             const Rectangle row{c.x, y, c.width, 60.0f};
-            people_.push_back(PersonRow{result.account(), row});
+            people_.push_back(PersonRow{account, row});
             if (Input::hover(row)) Input::request_cursor(MOUSE_CURSOR_POINTING_HAND);
             if (Input::clicked(row)) {
-                screens_.open_chat_with(result.account()->id());
+                screens_.open_chat_with(account->id());
                 search_.clear();
             }
             y += 60.0f;
