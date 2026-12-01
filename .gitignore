@@ -406,3 +406,16 @@ Makefile
 *.swo
 *.swn
 /build/compile_commands.json
+
+# premake-generated project files
+*.make
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
+# FASTagram run-time data and generated files
+/data/
+/resources/images/
+*.damaged
+*.tmp
+/*.slnx

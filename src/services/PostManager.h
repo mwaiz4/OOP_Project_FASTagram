@@ -1,50 +1,95 @@
 #pragma once
 
-#include "models/Comment.h"
-#include "models/Post.h"
+#include "core/EventListener.h"
+#include "models/Profile.h"
 
 #include <string>
 #include <vector>
 
-class Account;
+class Comment;
+class DeletePostAction;
+class EventBus;
+class FeedOrder;
+class FileManager;
+class ImageStore;
+class Post;
+class UserManager;
+struct PostDraft;
 
-class PostManager {
+// Owns every post (and through them every comment), builds the feeds and
+// enforces the rules of interaction (P1-P7, F1, F2, I1-I3, I7, X2, X4).
+// Saved to posts.dat and comments.dat.
+class PostManager : public EventListener {
 public:
-    PostManager();
-    ~PostManager();
+    PostManager(UserManager& users, ImageStore& images, EventBus& events);
+    ~PostManager() override;
 
-    // PostManager owns posts added to it and deletes them in its destructor.
+    // PostManager owns the posts it holds and the pending deletes.
     PostManager(const PostManager&) = delete;
     PostManager& operator=(const PostManager&) = delete;
 
-    void add(Post* post);
+    // ----- Creating (C1) -----
+    Post* create_post(const PostDraft& draft, int author_id);
+    // Adds a post built elsewhere (sample data). Takes ownership.
+    Post* add(Post* post);
+
+    // ----- Finding and feeds (F1, F2) -----
     Post* find(int post_id) const;
-    std::vector<Post*> posts_by(int author_id) const;
-    std::vector<Post*> feed_candidates() const;
-    std::vector<Post*> pinned_notices() const;
-    std::vector<Post*> visible_posts(const Account* viewer) const;
-    std::vector<Post*> posts_by_tag(const std::string& tag) const;
+    const std::vector<Post*>& all() const;
+    bool can_view(const Post& post, int viewer_id) const;  // the visibility rule
+    std::vector<Post*> home_feed(int viewer_id, const FeedOrder& order) const;
+    std::vector<Post*> explore(int viewer_id) const;
+    std::vector<Post*> notices(int viewer_id) const;
+    std::vector<Post*> lost_and_found(int viewer_id) const;
+    std::vector<Post*> posts_by(int author_id, int viewer_id) const;
+    std::vector<Post*> group_feed(int group_id) const;
+    Profile profile_of(int account_id, int viewer_id) const;
 
-    bool edit_caption(int post_id, int requester_id,
-                      const std::string& new_caption);
-    bool remove(int post_id, int requester_id, bool is_admin);
+    // ----- Editing and deleting (P5, I7) -----
+    void edit_caption(int post_id, int requester_id, const std::string& caption);
+    void delete_post(int post_id, int requester_id);  // undoable for 5 seconds
+    void delete_group_post(int post_id);               // a moderator's decision, already checked
     bool undo_delete();
-    void finalize_pending_deletes();
-    void delete_by_user(int user_id);
-    void delete_post_cascade(int post_id);
+    bool has_pending_delete() const;
+    void update(float seconds);                        // commits expired deletes
+    void commit_pending();
 
-    bool toggle_like(int post_id, int user_id);
-    bool add_comment(int post_id, Comment* comment);
+    // ----- Interaction (I1-I3, P4, X4) -----
+    bool toggle_like(int post_id, int user_id);  // true when liked afterwards
+    Comment* add_comment(int post_id, int author_id, const std::string& text,
+                         int parent_comment_id = 0);
+    void delete_comment(int post_id, int comment_id, int requester_id);
+    bool toggle_comment_like(int post_id, int comment_id, int user_id);
+    bool comment_visible(const Post& post, const Comment& comment, int viewer_id) const;
+    bool vote(int post_id, int user_id, int option);
+    void claim(int post_id, int user_id);
 
-    void mark_changed();
+    void on_event(const AppEvent& event) override;
+
+    // ----- Files (D1) -----
+    int revision() const;
     bool is_changed() const;
-
-    void load(const std::string& filepath);
-    void save(const std::string& filepath);
+    void mark_changed();
+    void save(const FileManager& files);
+    void load(const FileManager& files);
 
 private:
-    // Active posts and pending posts are both owned by PostManager.
-    std::vector<Post*> posts_;
-    std::vector<Post*> pending_deletes_;
+    friend class DeletePostAction;  // hands posts back through restore()/destroy()
+
+    void restore(Post* post);
+    void destroy(Post* post);
+    void delete_unused_images(const std::vector<std::string>& names);
+    Post* require(int post_id) const;
+    Post* require_visible(int post_id, int viewer_id) const;
+    void purge_user(int user_id);
+    void purge_group(int group_id);
+    void clear();
+
+    UserManager& users_;
+    ImageStore& images_;
+    EventBus& events_;
+    std::vector<Post*> posts_;               // owned
+    std::vector<DeletePostAction*> pending_; // owned
     bool changed_;
+    int revision_;
 };

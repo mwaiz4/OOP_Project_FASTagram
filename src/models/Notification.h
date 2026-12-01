@@ -1,0 +1,52 @@
+#pragma once
+
+#include "core/Serializable.h"
+#include "core/Time.h"
+#include "models/NotificationTarget.h"
+
+#include <cstdint>
+#include <string>
+
+enum class NotificationKind : std::uint8_t {
+    Like = 1,
+    Comment = 2,
+    Follow = 3,
+    FollowRequest = 4,
+    FollowAccepted = 5,
+    Notice = 6
+};
+
+// The abstract base of every notification (N1). The list holds one family;
+// each kind writes its own sentence and decides where its click leads.
+class Notification : public Serializable {
+public:
+    Notification();
+    Notification(int recipient_id, int actor_id, const Time& created);
+    ~Notification() override;
+
+    static void set_next_id(int next_id);
+    static int peek_next_id();
+
+    int id() const;
+    int recipient_id() const;
+    int actor_id() const;
+    const Time& created() const;
+    bool is_read() const;
+    bool mark_read();  // true if it was unread
+
+    virtual NotificationKind kind() const = 0;
+    virtual std::string describe(const std::string& actor_name) const = 0;
+    virtual NotificationTarget target() const = 0;
+    virtual int post_id() const;  // 0 when it is not about a post
+
+    void write(std::ostream& out) const override;
+    void read(std::istream& in) override;
+
+private:
+    int id_;
+    int recipient_id_;
+    int actor_id_;
+    Time created_;
+    bool read_;
+    static int next_id_;
+};
