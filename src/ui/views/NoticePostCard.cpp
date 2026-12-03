@@ -1,5 +1,6 @@
 #include "ui/views/NoticePostCard.h"
 
+#include "core/TextParser.h"
 #include "core/Theme.h"
 #include "models/NoticePost.h"
 #include "ui/Paint.h"
@@ -13,7 +14,7 @@ bool NoticePostCard::shows_caption() const { return false; }
 float NoticePostCard::body_height(float width) const {
     const float inner = width - 64.0f;
     return 52.0f + Typography::wrapped_height(notice_.title(), inner, 19.0f, true) +
-           Typography::wrapped_height(notice_.caption(), inner, 15.0f) + 28.0f;
+           Typography::wrapped_height(TextParser::plain(notice_.caption()), inner, 15.0f) + 28.0f;
 }
 
 void NoticePostCard::draw_body(Rectangle body) const {
@@ -25,7 +26,7 @@ void NoticePostCard::draw_body(Rectangle body) const {
     Typography::draw("NOTICE  ·  PINNED", panel.x + 46.0f, panel.y + 18.0f, 12.0f, theme.warning, true);
     float y = panel.y + 46.0f;
     y += Typography::draw_wrapped(notice_.title(), panel.x + 16.0f, y, panel.width - 32.0f, 19.0f, theme.text, true);
-    Typography::draw_wrapped(notice_.caption(), panel.x + 16.0f, y + 4.0f, panel.width - 32.0f, 15.0f,
+    Typography::draw_wrapped(TextParser::plain(notice_.caption()), panel.x + 16.0f, y + 4.0f, panel.width - 32.0f, 15.0f,
                              theme.text_muted);
 }
 

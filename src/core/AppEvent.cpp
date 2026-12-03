@@ -35,6 +35,10 @@ const char* AppEvent::name(EventType type) {
     case EventType::GroupLeft: return "GROUP_LEFT";
     case EventType::GroupDeleted: return "GROUP_DELETED";
     case EventType::ThemeChanged: return "THEME_CHANGED";
+    case EventType::UnreadChanged: return "UNREAD_CHANGED";
+    case EventType::PostReported: return "POST_REPORTED";
+    case EventType::NotificationAdded: return "NOTIFICATION_ADDED";
+    case EventType::ChatSeen: return "CHAT_SEEN";
     }
     return "UNKNOWN";
 }

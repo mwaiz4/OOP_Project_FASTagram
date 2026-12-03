@@ -7,7 +7,7 @@
 enum class Icon {
     Home, Search, Plus, Bell, User, Heart, Comment, Send, Bookmark, Back, Close, Gear,
     Dots, Check, Pin, Calendar, Megaphone, Users, Photo, ChevronLeft, ChevronRight, Lock,
-    Trash, Edit, Moon
+    Trash, Edit, Moon, Play, Pause, Shutter, Video, Speaker, SpeakerOff
 };
 
 class Icons {

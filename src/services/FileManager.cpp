@@ -1,14 +1,19 @@
 #include "services/FileManager.h"
+#include "core/Array.h"
 
+#include "core/DataCipher.h"
 #include "core/FileError.h"
 #include "core/TextParser.h"
 #include "models/Account.h"
 #include "models/Profile.h"
-#include "models/StudentAccount.h"
+#include "platform/KeyProtector.h"
+#include "platform/SecureRandom.h"
 
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <sstream>
+#include <stdexcept>
 
 namespace fs = std::filesystem;
 
@@ -48,20 +53,58 @@ void FileManager::replace_file(const std::string& temp_path, const std::string& 
     }
 }
 
+const std::string& FileManager::data_key(bool create) const {
+    if (!key_.empty()) {
+        return key_;
+    }
+    if (exists("data.key")) {
+        std::ifstream in(path_of("data.key"), std::ios::binary);
+        const std::string blob((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        try {
+            key_ = KeyProtector::unprotect(blob);
+        } catch (const std::runtime_error& error) {
+            throw FileError(std::string("data.key cannot be opened: ") + error.what());
+        }
+        if (key_.size() != DataCipher::kKeySize) {
+            key_.clear();
+            throw FileError("data.key is damaged");
+        }
+        return key_;
+    }
+    if (!create) {
+        throw FileError("data.key is missing, so the encrypted files cannot be read");
+    }
+    ensure_folder();
+    const std::string key = SecureRandom::bytes(DataCipher::kKeySize);
+    std::ofstream out(path_of("data.key"), std::ios::binary | std::ios::trunc);
+    const std::string blob = KeyProtector::protect(key);
+    out.write(blob.data(), static_cast<std::streamsize>(blob.size()));
+    out.flush();
+    if (!out) {
+        throw FileError("Cannot write data.key");
+    }
+    key_ = key;
+    return key_;
+}
+
 void FileManager::save_binary(const std::string& name, const Writer& writer) const {
     ensure_folder();
     const std::string final_path = path_of(name);
     const std::string temp_path = final_path + ".tmp";
+    // The records are written to memory, sealed, then written to disk (B7).
+    std::ostringstream plain(std::ios::binary);
+    try {
+        writer(plain);
+    } catch (const std::exception& error) {
+        throw FileError("Cannot save " + name + ": " + error.what());
+    }
+    const std::string sealed = DataCipher(data_key(true)).seal(plain.str());
     {
         std::ofstream out(temp_path, std::ios::binary | std::ios::trunc);
         if (!out) {
             throw FileError("Cannot write " + name);
         }
-        try {
-            writer(out);
-        } catch (const std::exception& error) {
-            throw FileError("Cannot save " + name + ": " + error.what());
-        }
+        out.write(sealed.data(), static_cast<std::streamsize>(sealed.size()));
         out.flush();
         if (!out) {
             throw FileError("Cannot finish writing " + name);
@@ -74,10 +117,22 @@ bool FileManager::load_binary(const std::string& name, const Reader& reader) con
     if (!exists(name)) {
         return false;
     }
-    std::ifstream in(path_of(name), std::ios::binary);
-    if (!in) {
+    std::ifstream file(path_of(name), std::ios::binary);
+    if (!file) {
         throw FileError("Cannot open " + name);
     }
+    std::string bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    if (DataCipher::is_sealed(bytes)) {
+        try {
+            bytes = DataCipher(data_key(false)).open(bytes);
+        } catch (const FileError&) {
+            throw;
+        } catch (const std::exception& error) {
+            throw FileError(name + " could not be decrypted (" + error.what() + ")");
+        }
+    }
+    // Otherwise a plain file from an older version: read as it is, saved encrypted next time.
+    std::istringstream in(bytes, std::ios::binary);
     try {
         reader(in);
     } catch (const FileError&) {
@@ -86,7 +141,7 @@ bool FileManager::load_binary(const std::string& name, const Reader& reader) con
         throw FileError(name + " is damaged (" + error.what() + ")");
     }
     // Anything left after the last record means the file is not what we wrote.
-    if (in.peek() != std::ifstream::traits_type::eof()) {
+    if (in.peek() != std::istringstream::traits_type::eof()) {
         throw FileError(name + " is damaged (unexpected data at the end)");
     }
     return true;
@@ -134,20 +189,17 @@ void FileManager::save_config(const Config& config) const {
     save_text("config.txt", [&config](std::ostream& out) { out << config; });
 }
 
-void FileManager::save_users_index(const std::vector<Account*>& accounts) const {
+void FileManager::save_users_index(const Array<Account*>& accounts) const {
     save_text("users_index.txt", [&accounts](std::ostream& out) {
         out << "# username roll_number id\n";
         for (const Account* account : accounts) {
-            const auto* student = dynamic_cast<const StudentAccount*>(account);
-            out << account->username() << ' '
-                << (student != nullptr ? student->roll_number().str() : "-") << ' '
-                << account->id() << '\n';
+            out << account->username() << ' ' << account->roll_number_text() << ' ' << account->id() << '\n';
         }
     });
 }
 
-std::map<std::string, std::vector<int>> FileManager::load_tags() const {
-    std::map<std::string, std::vector<int>> tags;
+std::map<std::string, Array<int>> FileManager::load_tags() const {
+    std::map<std::string, Array<int>> tags;
     if (!exists("tags.txt")) {
         throw FileError("tags.txt is missing");
     }
@@ -166,7 +218,7 @@ std::map<std::string, std::vector<int>> FileManager::load_tags() const {
         if (tag.size() < 2 || tag[0] != '#') {
             throw FileError("tags.txt line " + std::to_string(line_number) + " has no #tag");
         }
-        std::vector<int>& ids = tags[TextParser::lower(tag.substr(1))];
+        Array<int>& ids = tags[TextParser::lower(tag.substr(1))];
         std::string word;
         while (words >> word) {
             try {
@@ -185,7 +237,7 @@ std::map<std::string, std::vector<int>> FileManager::load_tags() const {
     return tags;
 }
 
-void FileManager::save_tags(const std::map<std::string, std::vector<int>>& tags) const {
+void FileManager::save_tags(const std::map<std::string, Array<int>>& tags) const {
     save_text("tags.txt", [&tags](std::ostream& out) {
         for (const auto& entry : tags) {
             if (entry.second.empty()) {
@@ -200,6 +252,79 @@ void FileManager::save_tags(const std::map<std::string, std::vector<int>>& tags)
     });
 }
 
+std::map<int, RecentSearches> FileManager::load_recent_searches() const {
+    std::map<int, RecentSearches> recent;
+    if (!exists("recent_searches.txt")) {
+        return recent;
+    }
+    std::ifstream in(path_of("recent_searches.txt"));
+    std::string line;
+    int line_number = 0;
+    while (std::getline(in, line)) {
+        ++line_number;
+        if (TextParser::trim(line).empty()) {
+            continue;
+        }
+        const std::size_t tab = line.find('\t');
+        try {
+            std::size_t used = 0;
+            const std::string id_text = line.substr(0, tab);
+            const int id = std::stoi(id_text, &used);
+            if (used != id_text.size() || id <= 0) {
+                throw std::invalid_argument("id");
+            }
+            std::istringstream rest(tab == std::string::npos ? std::string() : line.substr(tab + 1));
+            rest >> recent[id];  // RecentSearches reads its own terms
+        } catch (const std::logic_error&) {
+            throw FileError("recent_searches.txt line " + std::to_string(line_number) + " has no account Id");
+        }
+    }
+    return recent;
+}
+
+void FileManager::save_recent_searches(const std::map<int, RecentSearches>& recent) const {
+    save_text("recent_searches.txt", [&recent](std::ostream& out) {
+        for (const auto& entry : recent) {
+            if (!entry.second.empty()) {
+                out << entry.first << '\t' << entry.second << '\n';
+            }
+        }
+    });
+}
+
+Array<Report> FileManager::load_reports() const {
+    Array<Report> reports;
+    if (!exists("reports.txt")) {
+        return reports;
+    }
+    std::ifstream in(path_of("reports.txt"));
+    std::string line;
+    int line_number = 0;
+    while (std::getline(in, line)) {
+        ++line_number;
+        const std::string trimmed = TextParser::trim(line);
+        if (trimmed.empty() || trimmed[0] == '#') {
+            continue;  // the heading line
+        }
+        std::istringstream text(line);
+        Report report;
+        if (!(text >> report)) {  // Report reads its own line
+            throw FileError("reports.txt line " + std::to_string(line_number) + " is damaged");
+        }
+        reports.push_back(report);
+    }
+    return reports;
+}
+
+void FileManager::save_reports(const Array<Report>& reports) const {
+    save_text("reports.txt", [&reports](std::ostream& out) {
+        out << "# FASTagram report queue: id, post, reporter, reason, time (seconds)\n";
+        for (const Report& report : reports) {
+            out << report << '\n';
+        }
+    });
+}
+
 void FileManager::append_log(const std::string& line) const {
     ensure_folder();
     std::ofstream out(path_of("activity.log"), std::ios::app);
@@ -208,8 +333,8 @@ void FileManager::append_log(const std::string& line) const {
     }
 }
 
-std::vector<std::string> FileManager::read_log() const {
-    std::vector<std::string> lines;
+Array<std::string> FileManager::read_log() const {
+    Array<std::string> lines;
     std::ifstream in(path_of("activity.log"));
     std::string line;
     while (std::getline(in, line)) {

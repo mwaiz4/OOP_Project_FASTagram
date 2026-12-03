@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <iosfwd>
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
 class Comment;
 
@@ -19,7 +19,8 @@ enum class PostType : std::uint8_t {
     Carousel = 3,
     Poll = 4,
     Notice = 5,
-    LostFound = 6
+    LostFound = 6,
+    Video = 7
 };
 
 // The abstract base of every kind of post (section 6.2). A feed, a file or a
@@ -52,14 +53,14 @@ public:
     // Validated by validate_caption(), which each kind may tighten.
     void set_caption(const std::string& caption);
 
-    std::vector<std::string> tags() const;      // hashtags, from search_text()
-    std::vector<std::string> mentions() const;  // @names, from search_text()
+    Array<std::string> tags() const;      // hashtags, from search_text()
+    Array<std::string> mentions() const;  // @names, from search_text()
 
     // ----- Comments (composition, I2) -----
     void add_comment(Comment* comment);  // takes ownership
     bool remove_comment(int comment_id); // at any depth; deletes it
     Comment* find_comment(int comment_id) const;
-    const std::vector<Comment*>& comments() const;
+    const Array<Comment*>& comments() const;
     int comment_count() const;           // including replies
     virtual void forget_user(int user_id);  // drops their likes and comments
 
@@ -67,7 +68,7 @@ public:
     virtual PostType type() const = 0;
     virtual std::string kind_label() const = 0;          // "Photo", "Poll", ...
     virtual std::string search_text() const;             // caption by default
-    virtual std::vector<std::string> image_names() const; // pictures it uses
+    virtual Array<std::string> image_names() const; // files it uses (pictures, video)
     virtual bool is_pinned() const;                      // notices are pinned
 
     // Shared fields. Each kind overrides, calls the base version first and
@@ -90,6 +91,6 @@ private:
     Time created_;
     std::string caption_;
     int group_id_;
-    std::vector<Comment*> comments_;  // owned
+    Array<Comment*> comments_;  // owned
     static int next_id_;
 };

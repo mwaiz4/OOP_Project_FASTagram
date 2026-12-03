@@ -1,5 +1,6 @@
 #include "ui/views/TextPostCard.h"
 
+#include "core/TextParser.h"
 #include "core/Theme.h"
 #include "models/TextPost.h"
 #include "services/AppContext.h"
@@ -23,12 +24,7 @@ void TextPostCard::update_body(Rectangle body, float seconds) {
     text_.set_position(body.x + 36.0f, body.y + (body.height - text_.height()) / 2.0f);
     text_.update(seconds);
     if (text_.link_clicked()) {
-        const TextParser::Token& token = text_.clicked_link();
-        if (token.kind == TextParser::Token::Kind::Hashtag) {
-            screens_.open_tag(token.value);
-        } else {
-            screens_.open_profile_by_username(token.value);
-        }
+        screens_.follow_link(text_.clicked_link());
     }
 }
 
@@ -44,5 +40,5 @@ void TextPostCard::draw_body(Rectangle body) const {
 void TextPostCard::draw_tile(Rectangle tile) const {
     const Theme& theme = Theme::get();
     DrawRectangleRec(tile, Paint::blend(theme.surface, Paint::tint_for(post_.author_id()), 0.3f));
-    draw_tile_label(tile, post_.caption());
+    draw_tile_label(tile, TextParser::plain(post_.caption()));
 }

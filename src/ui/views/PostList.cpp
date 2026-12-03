@@ -1,4 +1,5 @@
 #include "ui/views/PostList.h"
+#include "core/Array.h"
 
 #include "models/Post.h"
 
@@ -22,8 +23,8 @@ void PostList::clear() {
     rects_.clear();
 }
 
-void PostList::set_posts(const std::vector<Post*>& posts) {
-    std::vector<int> ids;
+void PostList::set_posts(const Array<Post*>& posts) {
+    Array<int> ids;
     for (const Post* post : posts) {
         ids.push_back(post->id());
     }

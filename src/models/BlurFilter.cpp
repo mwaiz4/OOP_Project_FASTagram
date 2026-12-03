@@ -3,7 +3,7 @@
 #include "core/Picture.h"
 
 #include <algorithm>
-#include <vector>
+#include "core/Array.h"
 
 BlurFilter::BlurFilter(float strength)
     : Filter(strength) {}
@@ -19,7 +19,7 @@ void BlurFilter::operator()(Picture& picture) const {
     }
     const int w = picture.width();
     const int h = picture.height();
-    std::vector<unsigned char> temp(static_cast<std::size_t>(picture.byte_size()));
+    Array<unsigned char> temp(static_cast<std::size_t>(picture.byte_size()));
 
     // Horizontal pass into temp, then vertical pass back into the picture.
     for (int y = 0; y < h; ++y) {

@@ -9,7 +9,7 @@
 #include "ui/widgets/IconButton.h"
 #include "ui/widgets/ScrollView.h"
 
-#include <vector>
+#include "core/Array.h"
 
 class Post;
 
@@ -32,12 +32,12 @@ private:
     NewestFirstOrder newest_;
     MostLikedOrder most_liked_;
     FollowingOnlyOrder following_;
-    std::vector<const FeedOrder*> orders_;
+    Array<const FeedOrder*> orders_;
     std::size_t order_index_;
 
     ScrollView scroll_;
     PostList list_;
-    std::vector<Chip> order_chips_;
+    Array<Chip> order_chips_;
     IconButton chats_;
     IconButton groups_;
     Post* notice_;

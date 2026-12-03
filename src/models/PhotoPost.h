@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/Array.h"
+
 #include "models/Post.h"
 
 // A square picture with a caption (P1): the first concrete kind of post.
@@ -13,7 +15,7 @@ public:
 
     PostType type() const override;
     std::string kind_label() const override;
-    std::vector<std::string> image_names() const override;
+    Array<std::string> image_names() const override;
 
     void write(std::ostream& out) const override;
     void read(std::istream& in) override;

@@ -4,11 +4,12 @@
 #include "ui/widgets/Widget.h"
 
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
-// Wrapped text whose #hashtags and @mentions are links (P6). It is built on
-// the one TextParser, so every caption and comment in the program shows
-// links the same way.
+// Wrapped rich text (P6, B8): #hashtags, @mentions and web links are
+// clickable, and **bold** and *italic* marks are drawn in their faces. It is
+// built on the one TextParser, so every caption and comment in the program
+// shows links and styles the same way.
 class LinkText : public Widget {
 public:
     LinkText();
@@ -38,6 +39,7 @@ private:
         float y;
         float width;
         bool bold;
+        bool italic;
     };
 
     void layout();
@@ -50,7 +52,7 @@ private:
     float height_;
     bool custom_color_;
     Color color_;
-    std::vector<Run> runs_;
+    Array<Run> runs_;
     bool link_clicked_;
     TextParser::Token clicked_;
     int hovered_run_;

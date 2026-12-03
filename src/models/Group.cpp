@@ -1,4 +1,5 @@
 #include "models/Group.h"
+#include "core/Array.h"
 
 #include "core/BinaryIO.h"
 #include "core/PermissionError.h"
@@ -71,18 +72,18 @@ GroupRole Group::role_of(int user_id) const {
 
 bool Group::is_member(int user_id) const { return role_of(user_id).can_view(); }
 int Group::member_count() const { return static_cast<int>(members_.size()); }
-const std::vector<Group::Member>& Group::members() const { return members_; }
+const Array<Group::Member>& Group::members() const { return members_; }
 
-std::vector<int> Group::member_ids() const {
-    std::vector<int> ids;
+Array<int> Group::member_ids() const {
+    Array<int> ids;
     for (const Member& member : members_) {
         ids.push_back(member.user_id);
     }
     return ids;
 }
 
-std::vector<int> Group::ids_with_role(GroupRole::Kind kind) const {
-    std::vector<int> ids;
+Array<int> Group::ids_with_role(GroupRole::Kind kind) const {
+    Array<int> ids;
     for (const Member& member : members_) {
         if (member.role.kind() == kind) {
             ids.push_back(member.user_id);

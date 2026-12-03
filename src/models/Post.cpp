@@ -1,4 +1,5 @@
 #include "models/Post.h"
+#include "core/Array.h"
 
 #include "core/BinaryIO.h"
 #include "core/TextParser.h"
@@ -58,8 +59,8 @@ void Post::validate_caption(const std::string& caption) const {
     }
 }
 
-std::vector<std::string> Post::tags() const { return TextParser::hashtags(search_text()); }
-std::vector<std::string> Post::mentions() const { return TextParser::mentions(search_text()); }
+Array<std::string> Post::tags() const { return TextParser::hashtags(search_text()); }
+Array<std::string> Post::mentions() const { return TextParser::mentions(search_text()); }
 
 void Post::add_comment(Comment* comment) {
     if (comment == nullptr) {
@@ -96,7 +97,7 @@ Comment* Post::find_comment(int comment_id) const {
     return nullptr;
 }
 
-const std::vector<Comment*>& Post::comments() const { return comments_; }
+const Array<Comment*>& Post::comments() const { return comments_; }
 
 int Post::comment_count() const {
     int total = 0;
@@ -120,7 +121,7 @@ void Post::forget_user(int user_id) {
 }
 
 std::string Post::search_text() const { return caption_; }
-std::vector<std::string> Post::image_names() const { return {}; }
+Array<std::string> Post::image_names() const { return {}; }
 bool Post::is_pinned() const { return false; }
 
 void Post::write(std::ostream& out) const {

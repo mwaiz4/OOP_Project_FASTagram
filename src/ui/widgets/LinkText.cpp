@@ -66,9 +66,10 @@ void LinkText::layout() {
             }
             std::string word = text.substr(i, end - i);
             i = end;
-            const bool bold = bold_first_ && first_word;
+            const bool bold = (bold_first_ && first_word) || token.bold;
+            const bool italic = token.italic;
             first_word = false;
-            float word_width = Typography::measure(word, font_size_, bold);
+            float word_width = Typography::measure(word, font_size_, bold, italic);
             if (x > 0.0f && x + word_width > width_) {
                 x = 0.0f;
                 y += line;
@@ -76,17 +77,17 @@ void LinkText::layout() {
             // A single word wider than the line is cut into pieces.
             while (word_width > width_ && word.size() > 1) {
                 std::size_t cut = word.size() - 1;
-                while (cut > 1 && Typography::measure(word.substr(0, cut), font_size_, bold) > width_) {
+                while (cut > 1 && Typography::measure(word.substr(0, cut), font_size_, bold, italic) > width_) {
                     --cut;
                 }
                 runs_.push_back(Run{word.substr(0, cut), token, x, y,
-                                    Typography::measure(word.substr(0, cut), font_size_, bold), bold});
+                                    Typography::measure(word.substr(0, cut), font_size_, bold, italic), bold, italic});
                 word = word.substr(cut);
-                word_width = Typography::measure(word, font_size_, bold);
+                word_width = Typography::measure(word, font_size_, bold, italic);
                 x = 0.0f;
                 y += line;
             }
-            runs_.push_back(Run{word, token, x, y, word_width, bold});
+            runs_.push_back(Run{word, token, x, y, word_width, bold, italic});
             x += word_width;
         }
     }
@@ -117,6 +118,10 @@ void LinkText::update(float seconds) {
     }
     if (hovered_run_ >= 0) {
         Input::request_cursor(MOUSE_CURSOR_POINTING_HAND);
+        const Run& run = runs_[static_cast<std::size_t>(hovered_run_)];
+        if (run.token.kind == TextParser::Token::Kind::Link) {
+            Input::show_tooltip(run.token.value, Input::mouse());
+        }
     }
     (void)seconds;
 }
@@ -131,8 +136,10 @@ void LinkText::draw() const {
         const Run& run = runs_[i];
         const bool link = run.token.kind != TextParser::Token::Kind::Text;
         const Color color = link ? theme.accent : base;
-        Typography::draw(run.text, bounds_.x + run.x, bounds_.y + run.y, font_size_, color, run.bold);
-        if (link && static_cast<int>(i) == hovered_run_) {
+        Typography::draw(run.text, bounds_.x + run.x, bounds_.y + run.y, font_size_, color, run.bold, run.italic);
+        // Web links are underlined; tags and names only while hovered.
+        const bool web = run.token.kind == TextParser::Token::Kind::Link;
+        if (link && (web || static_cast<int>(i) == hovered_run_)) {
             const Rectangle r = run_rect(run);
             DrawLineEx(Vector2{r.x, r.y + font_size_ + 2.0f}, Vector2{r.x + r.width, r.y + font_size_ + 2.0f},
                        1.0f, theme.accent);

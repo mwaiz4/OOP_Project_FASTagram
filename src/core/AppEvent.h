@@ -34,7 +34,11 @@ enum class EventType {
     GroupJoined,
     GroupLeft,
     GroupDeleted,
-    ThemeChanged
+    ThemeChanged,
+    UnreadChanged,   // a person's unread notification count changed (F6)
+    PostReported,      // a post entered the Admin report queue (I5)
+    NotificationAdded, // a notification was added; detail is its sentence (B9)
+    ChatSeen           // someone read the new messages of a chat (M3, B2)
 };
 
 // Records refer to each other by Id, so an event carries Ids, never pointers.
@@ -48,6 +52,8 @@ struct AppEvent {
     int comment_id = 0;
     int chat_id = 0;
     int group_id = 0;
+    int message_id = 0;
+    int count = 0;           // a number that goes with the event (unread count)
     std::string detail;      // short text: a comment, a reply flag, a tag...
 
     static const char* name(EventType type);

@@ -7,7 +7,7 @@
 #include <cstddef>
 #include <iosfwd>
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
 // A comment on a post (I2). A comment holds its own replies (composition),
 // so nesting is the same code at every level, and deleting a comment deletes
@@ -34,7 +34,7 @@ public:
     int author_id() const;
     const std::string& text() const;
     const Time& created() const;
-    const std::vector<Comment*>& replies() const;
+    const Array<Comment*>& replies() const;
 
     bool is_collapsed() const;
     void set_collapsed(bool collapsed);
@@ -57,7 +57,7 @@ private:
     int author_id_;
     std::string text_;
     Time created_;
-    std::vector<Comment*> replies_;  // owned
+    Array<Comment*> replies_;  // owned
     bool collapsed_;
     static int next_id_;
 };

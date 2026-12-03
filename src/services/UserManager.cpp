@@ -1,4 +1,5 @@
 #include "services/UserManager.h"
+#include "core/Array.h"
 
 #include "core/BinaryIO.h"
 #include "core/EventBus.h"
@@ -8,6 +9,7 @@
 #include "core/ValidationError.h"
 #include "models/Account.h"
 #include "models/BotAccount.h"
+#include "models/RemoteAccount.h"
 #include "models/FacultyAccount.h"
 #include "models/FollowRequest.h"
 #include "models/SocietyAccount.h"
@@ -15,12 +17,13 @@
 #include "services/FileManager.h"
 
 #include <algorithm>
+#include <cctype>
 #include <istream>
 #include <ostream>
 
 namespace {
 
-void write_pairs(std::ostream& out, const std::vector<std::pair<int, int>>& pairs) {
+void write_pairs(std::ostream& out, const Array<std::pair<int, int>>& pairs) {
     BinaryIO::write_u32(out, static_cast<std::uint32_t>(pairs.size()));
     for (const auto& pair : pairs) {
         BinaryIO::write_i32(out, pair.first);
@@ -28,12 +31,12 @@ void write_pairs(std::ostream& out, const std::vector<std::pair<int, int>>& pair
     }
 }
 
-std::vector<std::pair<int, int>> read_pairs(std::istream& in) {
+Array<std::pair<int, int>> read_pairs(std::istream& in) {
     const std::uint32_t count = BinaryIO::read_u32(in);
     if (count > 10000000) {
         throw std::runtime_error("Too many relations");
     }
-    std::vector<std::pair<int, int>> pairs;
+    Array<std::pair<int, int>> pairs;
     for (std::uint32_t i = 0; i < count; ++i) {
         const int a = BinaryIO::read_i32(in);
         const int b = BinaryIO::read_i32(in);
@@ -127,10 +130,13 @@ Account* UserManager::add(Account* account) {
     return register_account(account);
 }
 
-Account* UserManager::log_in(const std::string& username, const std::string& password) const {
+Account* UserManager::log_in(const std::string& username, const std::string& password) {
     Account* account = find_by_username(username);
-    if (account == nullptr || !account->check_password(password)) {
+    if (account == nullptr || !account->can_sign_in() || !account->check_password(password)) {
         throw ValidationError("Wrong username or password");
+    }
+    if (account->upgrade_password(password)) {
+        mark_changed();  // the strong hash is saved
     }
     return account;
 }
@@ -162,7 +168,38 @@ Account* UserManager::find_by_username(const std::string& username) const {
     return nullptr;
 }
 
-const std::vector<Account*>& UserManager::all() const { return accounts_; }
+const Array<Account*>& UserManager::all() const { return accounts_; }
+
+int UserManager::ensure_remote(const std::string& remote_username, const std::string& display_name,
+                               const std::string& host) {
+    const std::string clean = Account::normalise_username(remote_username);
+    for (Account* account : accounts_) {
+        auto* remote = account->is_remote() ? static_cast<RemoteAccount*>(account) : nullptr;
+        if (remote != nullptr && remote->remote_username() == clean) {
+            if (remote->host() != host) {
+                remote->set_host(host);
+                mark_changed();
+            }
+            return remote->id();
+        }
+    }
+    // A local name that cannot clash with anyone here: "<name>_lan", numbered if needed.
+    std::string base = clean.substr(0, 14);
+    if (base.empty() || !std::isalpha(static_cast<unsigned char>(base[0]))) {
+        base = "peer";
+    }
+    std::string username = base + "_lan";
+    for (int n = 2; find_by_username(username) != nullptr; ++n) {
+        username = base + "_lan" + std::to_string(n);
+    }
+    std::string name = display_name.empty() ? clean : display_name;
+    if (name.size() > Account::kMaxDisplayName) {
+        name.resize(Account::kMaxDisplayName);
+    }
+    auto* account = new RemoteAccount(username, name, clean.empty() ? "peer" : clean, host);
+    register_account(account);
+    return account->id();
+}
 
 BotAccount* UserManager::bot() const {
     for (Account* account : accounts_) {
@@ -179,8 +216,7 @@ bool UserManager::is_username_taken(const std::string& username) const {
 
 bool UserManager::is_roll_number_taken(const RollNumber& roll_number) const {
     for (const Account* account : accounts_) {
-        const auto* student = dynamic_cast<const StudentAccount*>(account);
-        if (student != nullptr && student->roll_number() == roll_number) {
+        if (account->has_roll_number(roll_number)) {  // asked of each account
             return true;
         }
     }
@@ -304,8 +340,8 @@ bool UserManager::cancel_request(int from_id, int to_id) {
     return false;
 }
 
-std::vector<FollowRequest*> UserManager::pending_requests_for(int account_id) const {
-    std::vector<FollowRequest*> result;
+Array<FollowRequest*> UserManager::pending_requests_for(int account_id) const {
+    Array<FollowRequest*> result;
     for (FollowRequest* request : requests_) {
         if (request->is_pending() && request->to_id() == account_id) {
             result.push_back(request);
@@ -352,8 +388,8 @@ void UserManager::decline_request(int request_id, int acting_id) {
     events_.publish(event);
 }
 
-std::vector<Account*> UserManager::followers_of(int account_id) const {
-    std::vector<Account*> result;
+Array<Account*> UserManager::followers_of(int account_id) const {
+    Array<Account*> result;
     for (int id : require(account_id)->followers()) {
         if (Account* account = find(id)) {
             result.push_back(account);
@@ -362,8 +398,8 @@ std::vector<Account*> UserManager::followers_of(int account_id) const {
     return result;
 }
 
-std::vector<Account*> UserManager::following_of(int account_id) const {
-    std::vector<Account*> result;
+Array<Account*> UserManager::following_of(int account_id) const {
+    Array<Account*> result;
     for (int id : require(account_id)->following()) {
         if (Account* account = find(id)) {
             result.push_back(account);
@@ -466,7 +502,7 @@ void UserManager::save(const FileManager& files) {
     });
 
     files.save_binary("follows.dat", [this](std::ostream& out) {
-        std::vector<std::pair<int, int>> follows, blocks, mutes, restricts;
+        Array<std::pair<int, int>> follows, blocks, mutes, restricts;
         for (const Account* account : accounts_) {
             for (int id : account->following()) follows.emplace_back(account->id(), id);
             for (int id : account->blocked()) blocks.emplace_back(account->id(), id);
@@ -493,7 +529,7 @@ void UserManager::save(const FileManager& files) {
 }
 
 void UserManager::load(const FileManager& files) {
-    std::vector<Account*> loaded;
+    Array<Account*> loaded;
     try {
         files.load_binary("users.dat", [&loaded](std::istream& in) {
             const std::uint32_t count = BinaryIO::read_header(in);

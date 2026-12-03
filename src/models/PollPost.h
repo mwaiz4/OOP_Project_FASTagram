@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/Array.h"
+
 #include "models/Post.h"
 
 // A question with two to four options (P4). The voting rules stay inside the
@@ -12,7 +14,7 @@ public:
 
     PollPost();
     PollPost(int author_id, const Time& created, const std::string& question,
-             const std::vector<std::string>& options, int group_id = 0);
+             const Array<std::string>& options, int group_id = 0);
 
     std::size_t option_count() const;
     const std::string& option(std::size_t index) const;
@@ -38,10 +40,10 @@ protected:
 private:
     struct Option {
         std::string text;
-        std::vector<int> voters;
+        Array<int> voters;
     };
 
-    static std::vector<Option> make_options(const std::vector<std::string>& texts);
+    static Array<Option> make_options(const Array<std::string>& texts);
 
-    std::vector<Option> options_;
+    Array<Option> options_;
 };

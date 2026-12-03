@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
 class Account;
 class BotAccount;
@@ -39,11 +39,15 @@ public:
     Account* add(Account* account);
 
     // Throws ValidationError("Wrong username or password").
-    Account* log_in(const std::string& username, const std::string& password) const;
+    // Checks the password; a hash saved before B6 is upgraded on the way.
+    Account* log_in(const std::string& username, const std::string& password);
 
     Account* find(int account_id) const;
     Account* find_by_username(const std::string& username) const;
-    const std::vector<Account*>& all() const;
+    // The account standing for a person on another computer (B2), created the
+    // first time they connect. Returns its Id.
+    int ensure_remote(const std::string& remote_username, const std::string& display_name, const std::string& host);
+    const Array<Account*>& all() const;
     BotAccount* bot() const;
     bool is_username_taken(const std::string& username) const;
     bool is_roll_number_taken(const RollNumber& roll_number) const;
@@ -60,11 +64,11 @@ public:
     void unfollow(int follower_id, int target_id);
     bool has_pending_request(int from_id, int to_id) const;
     bool cancel_request(int from_id, int to_id);
-    std::vector<FollowRequest*> pending_requests_for(int account_id) const;
+    Array<FollowRequest*> pending_requests_for(int account_id) const;
     void accept_request(int request_id, int acting_id);
     void decline_request(int request_id, int acting_id);
-    std::vector<Account*> followers_of(int account_id) const;
-    std::vector<Account*> following_of(int account_id) const;
+    Array<Account*> followers_of(int account_id) const;
+    Array<Account*> following_of(int account_id) const;
 
     // ----- Block, mute, restrict (R4) -----
     void block(int blocker_id, int target_id);
@@ -96,8 +100,8 @@ private:
     void clear();
 
     EventBus& events_;
-    std::vector<Account*> accounts_;        // owned
-    std::vector<FollowRequest*> requests_;  // owned
+    Array<Account*> accounts_;        // owned
+    Array<FollowRequest*> requests_;  // owned
     bool changed_;
     int revision_;
 };

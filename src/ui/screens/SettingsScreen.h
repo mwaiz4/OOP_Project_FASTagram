@@ -5,11 +5,13 @@
 #include "ui/widgets/ScrollView.h"
 #include "ui/widgets/Toggle.h"
 
+#include <functional>
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
-// 11 · Settings (T1, T2, T3, A5, A7). Theme and window switches run the same
-// Action objects as the keyboard shortcuts; account rows open their screens.
+// 11 · Settings (T1, T2, T3, A5, A7, I5). Theme and window switches run the
+// same Action objects as the keyboard shortcuts; account rows open their
+// screens. An Admin also gets the report queue row (asked of the account).
 class SettingsScreen : public Screen {
 public:
     SettingsScreen(AppContext& ctx, ScreenManager& screens);
@@ -22,15 +24,17 @@ private:
     struct LinkRow {
         std::string label;
         std::string detail;
+        std::function<void()> open;  // what a click does
         Rectangle area;
     };
 
     Toggle dark_;
     Toggle fullscreen_;
     Toggle overlay_;
+    Toggle desktop_;  // operating-system notifications (B9)
     Toggle private_;
     Button log_out_;
     ScrollView scroll_;
-    std::vector<LinkRow> links_;
-    std::vector<float> section_y_;
+    Array<LinkRow> links_;
+    Array<float> section_y_;
 };

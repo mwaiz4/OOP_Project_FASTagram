@@ -26,6 +26,8 @@ AccountType SocietyAccount::type() const { return AccountType::Society; }
 std::string SocietyAccount::badge() const { return "Society"; }
 std::string SocietyAccount::subtitle() const { return "Society account"; }
 bool SocietyAccount::can_post_notice() const { return true; }
+bool SocietyAccount::has_society_page() const { return true; }
+std::string SocietyAccount::page_description() const { return description_; }
 
 void SocietyAccount::write(std::ostream& out) const {
     Account::write(out);

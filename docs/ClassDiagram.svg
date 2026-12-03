@@ -1,0 +1,379 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1188" viewBox="0 0 1680 1188" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1680" height="1188" fill="#ffffff"/>
+<text x="24" y="36" font-size="22" font-weight="bold" text-anchor="start" fill="#1f2328">FASTagram — main class families</text>
+<text x="24" y="58" font-size="12" font-weight="normal" text-anchor="start" fill="#57606a">Hollow triangle: inherits from.  Filled diamond: owns (composition, deletes it).  Dashed: holds Ids only (aggregation) / listens.  Blue: abstract base or interface.  Orange: Advanced and bonus additions.</text>
+<rect x="20" y="74" width="1640" height="360" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="32" y="94" font-size="13" font-weight="bold" text-anchor="start" fill="#57606a">Saved records — every one implements Serializable (D1) and is made from its type tag by a factory</text>
+<rect x="760" y="98" width="160" height="44" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="840.0" y="112" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">«interface»</text>
+<text x="840.0" y="127" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">Serializable</text>
+<rect x="470" y="98" width="130" height="44" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="535.0" y="112" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">«base»</text>
+<text x="535.0" y="127" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">Likeable</text>
+<rect x="110" y="178" width="150" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="185.0" y="196" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">Account</text>
+<rect x="34" y="262" width="74" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="71.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Student</text>
+<rect x="114" y="262" width="74" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="151.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Faculty</text>
+<rect x="194" y="262" width="74" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="231.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Society</text>
+<rect x="274" y="262" width="74" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="311.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Admin</text>
+<rect x="354" y="262" width="74" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="391.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Bot</text>
+<rect x="434" y="262" width="74" height="30" rx="6" fill="#fff4e5" stroke="#57606a" stroke-width="1.4"/>
+<text x="471.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Remote</text>
+<polygon points="185.0,218 177.0,231 193.0,231" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="185.0" y1="231" x2="185.0" y2="246" stroke="#57606a" stroke-width="1.4"/>
+<line x1="71.0" y1="246" x2="471.0" y2="246" stroke="#57606a" stroke-width="1.4"/>
+<line x1="71.0" y1="246" x2="71.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="151.0" y1="246" x2="151.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="231.0" y1="246" x2="231.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="311.0" y1="246" x2="311.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="391.0" y1="246" x2="391.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="471.0" y1="246" x2="471.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<text x="220" y="318" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">virtual: can_post_notice, can_delete_post, can_review_reports,</text>
+<text x="220" y="331" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">has_society_page, has_roll_number, is_bot, is_remote, can_sign_in</text>
+<rect x="630" y="178" width="130" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="695.0" y="196" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">Post</text>
+<rect x="522" y="262" width="66" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="555.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Photo</text>
+<rect x="593" y="262" width="66" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="626.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Text</text>
+<rect x="664" y="262" width="66" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="697.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Carousel</text>
+<rect x="735" y="262" width="66" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="768.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Poll</text>
+<rect x="806" y="262" width="66" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="839.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Notice</text>
+<rect x="877" y="262" width="66" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="910.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">LostFound</text>
+<polygon points="695.0,218 687.0,231 703.0,231" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="695.0" y1="231" x2="695.0" y2="246" stroke="#57606a" stroke-width="1.4"/>
+<line x1="555.0" y1="246" x2="910.0" y2="246" stroke="#57606a" stroke-width="1.4"/>
+<line x1="555.0" y1="246" x2="555.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="626.0" y1="246" x2="626.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="697.0" y1="246" x2="697.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="768.0" y1="246" x2="768.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="839.0" y1="246" x2="839.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="910.0" y1="246" x2="910.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<rect x="800" y="178" width="100" height="40" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="850.0" y="196" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Comment</text>
+<rect x="986" y="178" width="120" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1046.0" y="196" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">Message</text>
+<rect x="956" y="262" width="94" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1003.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">TextMessage</text>
+<rect x="1058" y="262" width="94" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1105.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">PhotoMessage</text>
+<polygon points="1046.0,218 1038.0,231 1054.0,231" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1046.0" y1="231" x2="1046.0" y2="246" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1003.0" y1="246" x2="1105.0" y2="246" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1003.0" y1="246" x2="1003.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1105.0" y1="246" x2="1105.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<rect x="1130" y="178" width="80" height="40" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1170.0" y="196" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Chat</text>
+<rect x="1250" y="178" width="130" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1315.0" y="196" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">Notification</text>
+<rect x="1196" y="262" width="120" height="30" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1256.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">PostNotification</text>
+<rect x="1330" y="262" width="98" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1379.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Follow</text>
+<rect x="1434" y="262" width="98" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1483.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">FollowRequest</text>
+<rect x="1538" y="262" width="98" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1587.0" y="280" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">FollowAccepted</text>
+<polygon points="1315.0,218 1307.0,231 1323.0,231" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1315.0" y1="231" x2="1315.0" y2="246" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1256.0" y1="246" x2="1587.0" y2="246" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1256.0" y1="246" x2="1256.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1379.0" y1="246" x2="1379.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1483.0" y1="246" x2="1483.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1587.0" y1="246" x2="1587.0" y2="262" stroke="#57606a" stroke-width="1.4"/>
+<rect x="1150" y="340" width="72" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1186.0" y="358" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Like</text>
+<rect x="1228" y="340" width="72" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1264.0" y="358" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Comment</text>
+<rect x="1306" y="340" width="72" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1342.0" y="358" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Notice</text>
+<polygon points="1256.0,292 1248.0,305 1264.0,305" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1256.0" y1="305" x2="1256.0" y2="324" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1186.0" y1="324" x2="1342.0" y2="324" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1186.0" y1="324" x2="1186.0" y2="340" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1264.0" y1="324" x2="1264.0" y2="340" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1342.0" y1="324" x2="1342.0" y2="340" stroke="#57606a" stroke-width="1.4"/>
+<rect x="522" y="352" width="104" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="574.0" y="370" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Group</text>
+<rect x="634" y="352" width="116" height="30" rx="6" fill="#fff4e5" stroke="#57606a" stroke-width="1.4"/>
+<text x="692.0" y="370" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">SavedCollection</text>
+<rect x="758" y="352" width="108" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="812.0" y="370" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">FollowRequest</text>
+<rect x="874" y="352" width="80" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="914.0" y="370" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Profile</text>
+<text x="738" y="400" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">Group holds member Ids (X5); SavedCollection holds post Ids (P8); Profile = Account + its posts (R1)</text>
+<line x1="185.0" y1="178" x2="840.0" y2="155" stroke="#9aa4ae" stroke-width="1" />
+<line x1="695.0" y1="178" x2="840.0" y2="155" stroke="#9aa4ae" stroke-width="1" />
+<line x1="1046.0" y1="178" x2="840.0" y2="155" stroke="#9aa4ae" stroke-width="1" />
+<line x1="1315.0" y1="178" x2="840.0" y2="155" stroke="#9aa4ae" stroke-width="1" />
+<polygon points="840,142 832,155 848,155" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="695.0" y1="178" x2="535" y2="155" stroke="#9aa4ae" stroke-width="1"/>
+<line x1="850.0" y1="178" x2="535" y2="155" stroke="#9aa4ae" stroke-width="1"/>
+<polygon points="535,142 527,155 543,155" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<polygon points="760.0,198.0 769.0,203.0 778.0,198.0 769.0,193.0" fill="#57606a"/>
+<line x1="778.0" y1="198.0" x2="800" y2="198" stroke="#57606a" stroke-width="1.3"/>
+<polyline points="790.0,203.0 800,198 790.0,193.0" fill="none" stroke="#57606a" stroke-width="1.3"/>
+<text x="850" y="232" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">owns its replies</text>
+<polygon points="1130.0,198.0 1121.0,193.0 1112.0,198.0 1121.0,203.0" fill="#57606a"/>
+<line x1="1112.0" y1="198.0" x2="1106" y2="198" stroke="#57606a" stroke-width="1.3"/>
+<polyline points="1116.0,193.0 1106,198 1116.0,203.0" fill="none" stroke="#57606a" stroke-width="1.3"/>
+<text x="1136" y="236" font-size="10" font-weight="normal" text-anchor="start" fill="#57606a">owns messages</text>
+<rect x="20" y="446" width="820" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="32" y="466" font-size="13" font-weight="bold" text-anchor="start" fill="#57606a">Services and the event bus (section 7: modules listen instead of including each other)</text>
+<rect x="114" y="476" width="150" height="44" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="189.0" y="490" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">«interface»</text>
+<text x="189.0" y="505" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">EventListener</text>
+<rect x="36" y="560" width="150" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="111.0" y="578" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">PostManager</text>
+<rect x="192" y="560" width="150" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="267.0" y="578" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">ChatManager</text>
+<rect x="348" y="560" width="150" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="423.0" y="578" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">NotificationManager</text>
+<rect x="504" y="560" width="150" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="579.0" y="578" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">SearchEngine</text>
+<rect x="660" y="560" width="150" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="735.0" y="578" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">GroupManager</text>
+<polygon points="189.0,520 181.0,533 197.0,533" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="189.0" y1="533" x2="189.0" y2="544" stroke="#57606a" stroke-width="1.4"/>
+<line x1="111.0" y1="544" x2="735.0" y2="544" stroke="#57606a" stroke-width="1.4"/>
+<line x1="111.0" y1="544" x2="111.0" y2="560" stroke="#57606a" stroke-width="1.4"/>
+<line x1="267.0" y1="544" x2="267.0" y2="560" stroke="#57606a" stroke-width="1.4"/>
+<line x1="423.0" y1="544" x2="423.0" y2="560" stroke="#57606a" stroke-width="1.4"/>
+<line x1="579.0" y1="544" x2="579.0" y2="560" stroke="#57606a" stroke-width="1.4"/>
+<line x1="735.0" y1="544" x2="735.0" y2="560" stroke="#57606a" stroke-width="1.4"/>
+<rect x="36" y="628" width="150" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="111.0" y="646" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">ActivityLogger</text>
+<rect x="192" y="628" width="150" height="30" rx="6" fill="#fff4e5" stroke="#57606a" stroke-width="1.4"/>
+<text x="267.0" y="646" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">ReportQueue</text>
+<rect x="348" y="628" width="150" height="30" rx="6" fill="#fff4e5" stroke="#57606a" stroke-width="1.4"/>
+<text x="423.0" y="646" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">NetworkLink</text>
+<rect x="504" y="628" width="150" height="30" rx="6" fill="#fff4e5" stroke="#57606a" stroke-width="1.4"/>
+<text x="579.0" y="646" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">UnreadBadge</text>
+<rect x="660" y="628" width="150" height="30" rx="6" fill="#fff4e5" stroke="#57606a" stroke-width="1.4"/>
+<text x="735.0" y="646" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">DesktopAlerts</text>
+<polygon points="189.0,520 181.0,533 197.0,533" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="189.0" y1="533" x2="189.0" y2="612" stroke="#57606a" stroke-width="1.4"/>
+<line x1="111.0" y1="612" x2="735.0" y2="612" stroke="#57606a" stroke-width="1.4"/>
+<line x1="111.0" y1="612" x2="111.0" y2="628" stroke="#57606a" stroke-width="1.4"/>
+<line x1="267.0" y1="612" x2="267.0" y2="628" stroke="#57606a" stroke-width="1.4"/>
+<line x1="423.0" y1="612" x2="423.0" y2="628" stroke="#57606a" stroke-width="1.4"/>
+<line x1="579.0" y1="612" x2="579.0" y2="628" stroke="#57606a" stroke-width="1.4"/>
+<line x1="735.0" y1="612" x2="735.0" y2="628" stroke="#57606a" stroke-width="1.4"/>
+<rect x="560" y="478" width="120" height="40" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="620.0" y="496" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">EventBus</text>
+<line x1="560.0" y1="498.0" x2="264" y2="498" stroke="#57606a" stroke-width="1.3" stroke-dasharray="5,4"/>
+<polyline points="274.0,493.0 264,498 274.0,503.0" fill="none" stroke="#57606a" stroke-width="1.3"/>
+<text x="418.0" y="492.0" font-size="10" font-weight="normal" text-anchor="start" fill="#57606a">notifies; does not own</text>
+<text x="560" y="680" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">PostManager owns every Post; ChatManager every Chat; NotificationManager every Notification;</text>
+<text x="560" y="694" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">UserManager every Account (not a listener: it announces AccountCreated / AccountDeleted).</text>
+<text x="430" y="722" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">NetworkLink owns two TcpSockets (B2); DesktopAlerts owns a DesktopNotifier (B9); FileManager seals .dat files with DataCipher (B7).</text>
+<rect x="850" y="446" width="810" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="862" y="466" font-size="13" font-weight="bold" text-anchor="start" fill="#57606a">Functors, actions and small families</text>
+<rect x="880" y="482" width="140" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="950.0" y="496" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">«functor: operator()»</text>
+<text x="950.0" y="511" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">Filter</text>
+<rect x="864" y="566" width="80" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="904.0" y="584" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Grayscale</text>
+<rect x="950" y="566" width="80" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="990.0" y="584" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Brightness</text>
+<rect x="1036" y="566" width="80" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1076.0" y="584" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Contrast</text>
+<rect x="1122" y="566" width="80" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1162.0" y="584" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Blur</text>
+<polygon points="950.0,522 942.0,535 958.0,535" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="950.0" y1="535" x2="950.0" y2="550" stroke="#57606a" stroke-width="1.4"/>
+<line x1="904.0" y1="550" x2="1162.0" y2="550" stroke="#57606a" stroke-width="1.4"/>
+<line x1="904.0" y1="550" x2="904.0" y2="566" stroke="#57606a" stroke-width="1.4"/>
+<line x1="990.0" y1="550" x2="990.0" y2="566" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1076.0" y1="550" x2="1076.0" y2="566" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1162.0" y1="550" x2="1162.0" y2="566" stroke="#57606a" stroke-width="1.4"/>
+<rect x="880" y="620" width="140" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="950.0" y="638" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">FilterChain</text>
+<text x="950" y="668" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">owns its Filters (clone), chains with *this</text>
+<rect x="1222" y="482" width="150" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1297.0" y="496" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">«functor: operator()»</text>
+<text x="1297.0" y="511" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">FeedOrder</text>
+<rect x="1214" y="566" width="86" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1257.0" y="584" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">NewestFirst</text>
+<rect x="1306" y="566" width="86" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1349.0" y="584" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">MostLiked</text>
+<rect x="1398" y="566" width="86" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1441.0" y="584" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">FollowingOnly</text>
+<polygon points="1297.0,522 1289.0,535 1305.0,535" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1297.0" y1="535" x2="1297.0" y2="550" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1257.0" y1="550" x2="1441.0" y2="550" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1257.0" y1="550" x2="1257.0" y2="566" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1349.0" y1="550" x2="1349.0" y2="566" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1441.0" y1="550" x2="1441.0" y2="566" stroke="#57606a" stroke-width="1.4"/>
+<rect x="1500" y="482" width="120" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1560.0" y="500" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">Badge</text>
+<rect x="1494" y="566" width="74" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1531.0" y="584" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">FirstPost</text>
+<rect x="1574" y="566" width="74" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1611.0" y="584" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Streak</text>
+<polygon points="1560.0,522 1552.0,535 1568.0,535" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1560.0" y1="535" x2="1560.0" y2="550" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1531.0" y1="550" x2="1611.0" y2="550" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1531.0" y1="550" x2="1531.0" y2="566" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1611.0" y1="550" x2="1611.0" y2="566" stroke="#57606a" stroke-width="1.4"/>
+<rect x="1214" y="620" width="120" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1274.0" y="638" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">Action</text>
+<rect x="1130" y="690" width="76" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1168.0" y="708" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Back</text>
+<rect x="1212" y="690" width="76" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1250.0" y="708" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">NewPost</text>
+<rect x="1294" y="690" width="76" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1332.0" y="708" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Fullscreen</text>
+<rect x="1376" y="690" width="76" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1414.0" y="708" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Overlay</text>
+<polygon points="1274.0,660 1266.0,673 1282.0,673" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1274.0" y1="673" x2="1274.0" y2="674" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1168.0" y1="674" x2="1414.0" y2="674" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1168.0" y1="674" x2="1168.0" y2="690" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1250.0" y1="674" x2="1250.0" y2="690" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1332.0" y1="674" x2="1332.0" y2="690" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1414.0" y1="674" x2="1414.0" y2="690" stroke="#57606a" stroke-width="1.4"/>
+<rect x="1480" y="620" width="150" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1555.0" y="638" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">UndoableAction</text>
+<rect x="1494" y="690" width="122" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1555.0" y="708" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">DeletePostAction</text>
+<polygon points="1555.0,660 1547.0,673 1563.0,673" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1555.0" y1="673" x2="1555.0" y2="674" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1555.0" y1="674" x2="1555.0" y2="674" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1555.0" y1="674" x2="1555.0" y2="690" stroke="#57606a" stroke-width="1.4"/>
+<rect x="20" y="758" width="1640" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="32" y="778" font-size="13" font-weight="bold" text-anchor="start" fill="#57606a">Interface (raylib) — models never draw; a view class draws each model kind</text>
+<rect x="110" y="790" width="130" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="175.0" y="804" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">«virtual draw, hover»</text>
+<text x="175.0" y="819" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">Widget</text>
+<rect x="26" y="870" width="64" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="58.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Button</text>
+<rect x="94" y="870" width="64" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="126.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">TextBox</text>
+<rect x="162" y="870" width="64" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="194.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Toggle</text>
+<rect x="230" y="870" width="64" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="262.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Slider</text>
+<rect x="298" y="870" width="64" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="330.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">ScrollView</text>
+<rect x="366" y="870" width="64" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="398.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Avatar</text>
+<rect x="434" y="870" width="64" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="466.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">LinkText</text>
+<rect x="502" y="870" width="64" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="534.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Modal</text>
+<rect x="570" y="870" width="64" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="602.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Toast</text>
+<polygon points="175.0,830 167.0,843 183.0,843" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="175.0" y1="843" x2="175.0" y2="854" stroke="#57606a" stroke-width="1.4"/>
+<line x1="58.0" y1="854" x2="602.0" y2="854" stroke="#57606a" stroke-width="1.4"/>
+<line x1="58.0" y1="854" x2="58.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="126.0" y1="854" x2="126.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="194.0" y1="854" x2="194.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="262.0" y1="854" x2="262.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="330.0" y1="854" x2="330.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="398.0" y1="854" x2="398.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="466.0" y1="854" x2="466.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="534.0" y1="854" x2="534.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="602.0" y1="854" x2="602.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<rect x="14" y="940" width="70" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="49.0" y="958" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">IconButton</text>
+<rect x="90" y="940" width="70" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="125.0" y="958" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Chip</text>
+<polygon points="58.0,900 50.0,913 66.0,913" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="58.0" y1="913" x2="58.0" y2="924" stroke="#57606a" stroke-width="1.4"/>
+<line x1="49.0" y1="924" x2="125.0" y2="924" stroke="#57606a" stroke-width="1.4"/>
+<line x1="49.0" y1="924" x2="49.0" y2="940" stroke="#57606a" stroke-width="1.4"/>
+<line x1="125.0" y1="924" x2="125.0" y2="940" stroke="#57606a" stroke-width="1.4"/>
+<rect x="788" y="790" width="130" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="853.0" y="804" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">«virtual ~Screen»</text>
+<text x="853.0" y="819" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">Screen</text>
+<rect x="636" y="870" width="62" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="667.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Login</text>
+<rect x="702" y="870" width="62" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="733.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Home</text>
+<rect x="768" y="870" width="62" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="799.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Explore</text>
+<rect x="834" y="870" width="62" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="865.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">NewPost</text>
+<rect x="900" y="870" width="62" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="931.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">PostDetail</text>
+<rect x="966" y="870" width="62" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="997.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Profile</text>
+<rect x="1032" y="870" width="62" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1063.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Settings</text>
+<polygon points="853.0,830 845.0,843 861.0,843" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="853.0" y1="843" x2="853.0" y2="854" stroke="#57606a" stroke-width="1.4"/>
+<line x1="667.0" y1="854" x2="1063.0" y2="854" stroke="#57606a" stroke-width="1.4"/>
+<line x1="667.0" y1="854" x2="667.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="733.0" y1="854" x2="733.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="799.0" y1="854" x2="799.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="865.0" y1="854" x2="865.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="931.0" y1="854" x2="931.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="997.0" y1="854" x2="997.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1063.0" y1="854" x2="1063.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<text x="852" y="925" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">…and 15 more: Chat, ChatList, Notifications, CampusBoard, Society, PeopleList, EditProfile,</text>
+<text x="852" y="939" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">SignUp, AccountSwitcher, FollowRequests, Groups, Group, Tag, Reports (I5), Network (B2)</text>
+<rect x="783" y="990" width="140" height="36" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="853.0" y="1008" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">ScreenManager</text>
+<polygon points="853.0,990.0 858.0,981.0 853.0,972.0 848.0,981.0" fill="#57606a"/>
+<line x1="853.0" y1="972.0" x2="853" y2="950" stroke="#57606a" stroke-width="1.3"/>
+<polyline points="858.0,960.0 853,950 848.0,960.0" fill="none" stroke="#57606a" stroke-width="1.3"/>
+<text x="859.0" y="964.0" font-size="10" font-weight="normal" text-anchor="start" fill="#57606a">owns the tab screens and the stack (F3)</text>
+<rect x="1226" y="790" width="130" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1291.0" y="808" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">PostCard</text>
+<rect x="1110" y="870" width="58" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1139.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Photo</text>
+<rect x="1172" y="870" width="58" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1201.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Text</text>
+<rect x="1234" y="870" width="58" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1263.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Carousel</text>
+<rect x="1296" y="870" width="58" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1325.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Poll</text>
+<rect x="1358" y="870" width="58" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1387.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Notice</text>
+<rect x="1420" y="870" width="58" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1449.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">LostFound</text>
+<polygon points="1291.0,830 1283.0,843 1299.0,843" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1291.0" y1="843" x2="1291.0" y2="854" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1139.0" y1="854" x2="1449.0" y2="854" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1139.0" y1="854" x2="1139.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1201.0" y1="854" x2="1201.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1263.0" y1="854" x2="1263.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1325.0" y1="854" x2="1325.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1387.0" y1="854" x2="1387.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1449.0" y1="854" x2="1449.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<text x="1290" y="925" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">one card class per post kind; PostList and PostGrid</text>
+<text x="1290" y="939" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">draw every kind through PostCard* (F1, F2)</text>
+<rect x="1510" y="790" width="130" height="40" rx="6" fill="#eef4ff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1575.0" y="808" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328" font-style="italic">MessageBubble</text>
+<rect x="1490" y="870" width="80" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1530.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">TextBubble</text>
+<rect x="1576" y="870" width="80" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1616.0" y="888" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">PhotoBubble</text>
+<polygon points="1575.0,830 1567.0,843 1583.0,843" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1575.0" y1="843" x2="1575.0" y2="854" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1530.0" y1="854" x2="1616.0" y2="854" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1530.0" y1="854" x2="1530.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<line x1="1616.0" y1="854" x2="1616.0" y2="870" stroke="#57606a" stroke-width="1.4"/>
+<text x="1575" y="925" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">ChatScreen never checks kinds (M2)</text>
+<rect x="24" y="1078" width="300" height="92" rx="6" fill="#fff4e5" stroke="#57606a" stroke-width="1.4"/>
+<text x="174.0" y="1092" font-size="10" font-weight="normal" text-anchor="middle" fill="#57606a">«template · core»</text>
+<text x="174.0" y="1107" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Array&lt;T&gt;</text>
+<line x1="24" y1="1114" x2="324" y2="1114" stroke="#d0d7de"/>
+<text x="32" y="1129" font-size="11" font-weight="normal" text-anchor="start" fill="#24292f">owns one block from ::operator new</text>
+<text x="32" y="1144" font-size="11" font-weight="normal" text-anchor="start" fill="#24292f">placement new / explicit ~T() / ::operator delete</text>
+<text x="32" y="1159" font-size="11" font-weight="normal" text-anchor="start" fill="#24292f">rule of five; replaces every std::vector</text>
+<text x="340" y="1100" font-size="12" font-weight="normal" text-anchor="start" fill="#24292f">Every list in every class above is an Array&lt;T&gt;: Array&lt;Post*&gt; PostManager::posts_, Array&lt;Message*&gt; Chat::messages_, Array&lt;Comment*&gt; replies, …</text>
+<text x="340" y="1122" font-size="12" font-weight="normal" text-anchor="start" fill="#24292f">Ownership is stated in each header: an Array&lt;Post*&gt; owns the pointers; the class holding it says whether it deletes the posts.</text>
+<text x="340" y="1144" font-size="12" font-weight="normal" text-anchor="start" fill="#24292f">Value classes with operators: Time (P7), RollNumber (X1), SearchTerm and Match (Q1), PasswordHash (B6), Report (I5), Picture (rule of five, C3).</text>
+</svg>

@@ -1,4 +1,7 @@
 #include "services/NotificationManager.h"
+#include "core/Array.h"
+
+#include "core/EventBus.h"
 
 #include "core/BinaryIO.h"
 #include "models/Account.h"
@@ -16,8 +19,8 @@
 #include <istream>
 #include <ostream>
 
-NotificationManager::NotificationManager(UserManager& users)
-    : users_(users), changed_(false), revision_(0) {}
+NotificationManager::NotificationManager(UserManager& users, EventBus& events)
+    : users_(users), events_(events), changed_(false), revision_(0) {}
 
 NotificationManager::~NotificationManager() {
     clear_all();
@@ -42,6 +45,13 @@ void NotificationManager::add(Notification* notification) {
     notifications_.push_back(notification);
     ++unread_[recipient];  // list and count change together
     mark_changed();
+
+    // Others may show it elsewhere, such as an operating-system notification (B9).
+    AppEvent added{EventType::NotificationAdded};
+    added.actor_id = actor;
+    added.target_user_id = recipient;
+    added.detail = notification->describe(users_.name_of(actor));
+    events_.publish(added);
 }
 
 template <typename Predicate>
@@ -119,10 +129,13 @@ void NotificationManager::on_event(const AppEvent& event) {
     default:
         break;
     }
+    if (event.type != EventType::UnreadChanged) {
+        announce_changes();
+    }
 }
 
-std::vector<Notification*> NotificationManager::for_user(int account_id) const {
-    std::vector<Notification*> result;
+Array<Notification*> NotificationManager::for_user(int account_id) const {
+    Array<Notification*> result;
     for (Notification* notification : notifications_) {
         if (notification->recipient_id() == account_id &&
             !users_.are_hidden(account_id, notification->actor_id())) {
@@ -150,6 +163,7 @@ void NotificationManager::mark_read(int notification_id) {
             mark_changed();
         }
     }
+    announce_changes();
 }
 
 void NotificationManager::mark_all_read(int account_id) {
@@ -160,11 +174,40 @@ void NotificationManager::mark_all_read(int account_id) {
     }
     unread_[account_id] = 0;
     mark_changed();
+    announce_changes();
 }
 
 void NotificationManager::clear(int account_id) {
     remove_if([account_id](const Notification& n) { return n.recipient_id() == account_id; });
     unread_[account_id] = 0;
+    announce_changes();
+}
+
+void NotificationManager::announce_changes() {
+    // Accounts whose count changed, including those that dropped out.
+    std::map<int, int> now;
+    for (const auto& entry : unread_) {
+        now[entry.first] = std::max(0, entry.second);
+    }
+    for (const auto& entry : announced_) {
+        now.emplace(entry.first, 0);
+    }
+    for (const auto& entry : now) {
+        const auto heard = announced_.find(entry.first);
+        const int before = heard == announced_.end() ? -1 : heard->second;
+        if (before != entry.second) {
+            announced_[entry.first] = entry.second;
+            AppEvent event{EventType::UnreadChanged};
+            event.target_user_id = entry.first;
+            event.count = entry.second;
+            events_.publish(event);
+        }
+    }
+}
+
+void NotificationManager::announce_all() {
+    announced_.clear();
+    announce_changes();
 }
 
 void NotificationManager::recount() {
@@ -195,7 +238,7 @@ void NotificationManager::save(const FileManager& files) {
 }
 
 void NotificationManager::load(const FileManager& files) {
-    std::vector<Notification*> loaded;
+    Array<Notification*> loaded;
     try {
         files.load_binary("notifications.dat", [&loaded](std::istream& in) {
             const std::uint32_t count = BinaryIO::read_header(in);
@@ -222,4 +265,5 @@ void NotificationManager::load(const FileManager& files) {
     recount();
     changed_ = false;
     ++revision_;
+    announce_changes();
 }

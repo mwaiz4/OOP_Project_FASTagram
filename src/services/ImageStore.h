@@ -2,9 +2,10 @@
 
 #include "raylib.h"
 
+#include <cstdint>
 #include <map>
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
 class Picture;
 
@@ -37,8 +38,15 @@ public:
     std::string save_picture(const Picture& picture, const std::string& folder,
                              const std::string& stem);
 
-    std::vector<std::string> list(const std::string& folder) const;  // sorted names
-    // Removes a post or chat picture from disk and from the cache.
+    // Videos (video posts) are kept beside the pictures. is_video_file()
+    // checks the extension; copy_video() checks the size, copies the file into
+    // a folder unchanged and returns its name. Throws FileError.
+    static constexpr std::uintmax_t kMaxVideoBytes = 300u * 1024u * 1024u;
+    static bool is_video_file(const std::string& file_path);
+    std::string copy_video(const std::string& file_path, const std::string& folder, const std::string& stem);
+
+    Array<std::string> list(const std::string& folder) const;  // sorted names
+    // Removes a post or chat file (picture or video) from disk and the cache.
     void delete_file(const std::string& name);
     void unload_all();
 

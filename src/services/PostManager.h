@@ -1,10 +1,12 @@
 #pragma once
 
+#include "core/Array.h"
 #include "core/EventListener.h"
 #include "models/Profile.h"
+#include "models/SavedCollection.h"
 
+#include <map>
 #include <string>
-#include <vector>
 
 class Comment;
 class DeletePostAction;
@@ -17,8 +19,9 @@ class UserManager;
 struct PostDraft;
 
 // Owns every post (and through them every comment), builds the feeds and
-// enforces the rules of interaction (P1-P7, F1, F2, I1-I3, I7, X2, X4).
-// Saved to posts.dat and comments.dat.
+// enforces the rules of interaction (P1-P7, F1, F2, I1-I3, I7, X2, X4). It
+// also keeps each person's saved collection of post Ids (P8).
+// Saved to posts.dat, comments.dat and saved.dat.
 class PostManager : public EventListener {
 public:
     PostManager(UserManager& users, ImageStore& images, EventBus& events);
@@ -35,14 +38,14 @@ public:
 
     // ----- Finding and feeds (F1, F2) -----
     Post* find(int post_id) const;
-    const std::vector<Post*>& all() const;
+    const Array<Post*>& all() const;
     bool can_view(const Post& post, int viewer_id) const;  // the visibility rule
-    std::vector<Post*> home_feed(int viewer_id, const FeedOrder& order) const;
-    std::vector<Post*> explore(int viewer_id) const;
-    std::vector<Post*> notices(int viewer_id) const;
-    std::vector<Post*> lost_and_found(int viewer_id) const;
-    std::vector<Post*> posts_by(int author_id, int viewer_id) const;
-    std::vector<Post*> group_feed(int group_id) const;
+    Array<Post*> home_feed(int viewer_id, const FeedOrder& order) const;
+    Array<Post*> explore(int viewer_id) const;
+    Array<Post*> notices(int viewer_id) const;
+    Array<Post*> lost_and_found(int viewer_id) const;
+    Array<Post*> posts_by(int author_id, int viewer_id) const;
+    Array<Post*> group_feed(int group_id) const;
     Profile profile_of(int account_id, int viewer_id) const;
 
     // ----- Editing and deleting (P5, I7) -----
@@ -64,6 +67,14 @@ public:
     bool vote(int post_id, int user_id, int option);
     void claim(int post_id, int user_id);
 
+    // ----- Saved collections (P8) -----
+    // Saves or unsaves a post the user can see; true when saved afterwards.
+    bool toggle_save(int post_id, int user_id);
+    bool is_saved(int post_id, int user_id) const;
+    // The posts in that person's collection that still exist and that they
+    // may still see, newest save first.
+    Array<Post*> saved_posts(int user_id) const;
+
     void on_event(const AppEvent& event) override;
 
     // ----- Files (D1) -----
@@ -78,7 +89,7 @@ private:
 
     void restore(Post* post);
     void destroy(Post* post);
-    void delete_unused_images(const std::vector<std::string>& names);
+    void delete_unused_images(const Array<std::string>& names);
     Post* require(int post_id) const;
     Post* require_visible(int post_id, int viewer_id) const;
     void purge_user(int user_id);
@@ -88,8 +99,9 @@ private:
     UserManager& users_;
     ImageStore& images_;
     EventBus& events_;
-    std::vector<Post*> posts_;               // owned
-    std::vector<DeletePostAction*> pending_; // owned
+    Array<Post*> posts_;               // owned
+    Array<DeletePostAction*> pending_; // owned
+    std::map<int, SavedCollection> saved_;  // account Id -> its collection (post Ids only)
     bool changed_;
     int revision_;
 };

@@ -2,7 +2,7 @@
 
 #include "core/AppEvent.h"
 
-#include <vector>
+#include "core/Array.h"
 
 class EventListener;
 
@@ -17,5 +17,5 @@ public:
     std::size_t listener_count() const;
 
 private:
-    std::vector<EventListener*> listeners_;
+    Array<EventListener*> listeners_;
 };

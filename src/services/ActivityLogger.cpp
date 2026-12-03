@@ -11,7 +11,8 @@ ActivityLogger::ActivityLogger(const FileManager& files, const UserManager& user
     : files_(files), users_(users), lines_written_(0) {}
 
 void ActivityLogger::on_event(const AppEvent& event) {
-    if (event.type == EventType::ThemeChanged) {
+    if (event.type == EventType::ThemeChanged || event.type == EventType::UnreadChanged ||
+        event.type == EventType::NotificationAdded || event.type == EventType::ChatSeen) {
         return;  // not an important action
     }
     const auto who = [this](int id) {

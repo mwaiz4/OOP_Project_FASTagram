@@ -7,7 +7,7 @@
 #include "ui/widgets/Toggle.h"
 
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
 // The edit form (A4, A5, A6). Every change goes through the account's own
 // validated setters, so it shows everywhere the account appears. Delete
@@ -32,8 +32,8 @@ private:
     Button delete_;
     ScrollView scroll_;
     std::string avatar_;
-    std::vector<std::string> choices_;
-    std::vector<Rectangle> choice_rects_;
+    Array<std::string> choices_;
+    Array<Rectangle> choice_rects_;
     float private_y_;
     float avatars_y_;
 };

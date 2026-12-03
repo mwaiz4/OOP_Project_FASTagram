@@ -1,4 +1,5 @@
 #include "models/Account.h"
+#include "core/Array.h"
 
 #include "core/BinaryIO.h"
 #include "core/PermissionError.h"
@@ -6,6 +7,7 @@
 #include "core/ValidationError.h"
 #include "models/AdminAccount.h"
 #include "models/BotAccount.h"
+#include "models/RemoteAccount.h"
 #include "models/FacultyAccount.h"
 #include "models/SocietyAccount.h"
 #include "models/StudentAccount.h"
@@ -20,17 +22,17 @@
 
 namespace {
 
-bool contains(const std::vector<int>& list, int value) {
+bool contains(const Array<int>& list, int value) {
     return std::find(list.begin(), list.end(), value) != list.end();
 }
 
-void add_unique(std::vector<int>& list, int value) {
+void add_unique(Array<int>& list, int value) {
     if (!contains(list, value)) {
         list.push_back(value);
     }
 }
 
-void remove_value(std::vector<int>& list, int value) {
+void remove_value(Array<int>& list, int value) {
     list.erase(std::remove(list.begin(), list.end(), value), list.end());
 }
 
@@ -54,7 +56,7 @@ Account::Account(const std::string& username, const std::string& display_name,
     id_ = next_id_++;
     username_ = clean_username;
     display_name_ = clean_name;
-    password_hash_ = hash_password(clean_username, password);
+    password_ = PasswordHash::create(password);
     created_ = Time::now();
 }
 
@@ -101,7 +103,17 @@ void Account::set_avatar(const std::string& avatar) {
 void Account::set_private(bool is_private) { private_ = is_private; }
 
 bool Account::check_password(const std::string& password) const {
-    return hash_password(username_, password) == password_hash_;
+    return password_.matches(password, username_);
+}
+
+bool Account::password_needs_upgrade() const { return password_.is_legacy(); }
+
+bool Account::upgrade_password(const std::string& password) {
+    if (!password_.is_legacy() || !check_password(password)) {
+        return false;
+    }
+    password_ = PasswordHash::create(password);
+    return true;
 }
 
 void Account::change_password(const std::string& old_password, const std::string& new_password) {
@@ -109,7 +121,7 @@ void Account::change_password(const std::string& old_password, const std::string
         throw ValidationError("The current password is wrong");
     }
     validate_password(new_password);
-    password_hash_ = hash_password(username_, new_password);
+    password_ = PasswordHash::create(new_password);
 }
 
 std::string Account::normalise_username(const std::string& username) {
@@ -157,32 +169,13 @@ void Account::validate_password(const std::string& password) {
     }
 }
 
-// FNV-1a 64-bit hash of "username:password". The username acts as a salt so
-// two people with the same password store different hashes. (A stronger
-// salted hash library is bonus item B6.)
-std::string Account::hash_password(const std::string& username, const std::string& password) {
-    std::uint64_t hash = 1469598103934665603ULL;
-    const std::string input = "fastagram:" + username + ":" + password;
-    for (unsigned char c : input) {
-        hash ^= c;
-        hash *= 1099511628211ULL;
-    }
-    static const char digits[] = "0123456789abcdef";
-    std::string text(16, '0');
-    for (int i = 15; i >= 0; --i) {
-        text[static_cast<std::size_t>(i)] = digits[hash & 0xF];
-        hash >>= 4;
-    }
-    return text;
-}
-
 // ----- Social graph -----
 
-const std::vector<int>& Account::followers() const { return followers_; }
-const std::vector<int>& Account::following() const { return following_; }
-const std::vector<int>& Account::blocked() const { return blocked_; }
-const std::vector<int>& Account::muted() const { return muted_; }
-const std::vector<int>& Account::restricted() const { return restricted_; }
+const Array<int>& Account::followers() const { return followers_; }
+const Array<int>& Account::following() const { return following_; }
+const Array<int>& Account::blocked() const { return blocked_; }
+const Array<int>& Account::muted() const { return muted_; }
+const Array<int>& Account::restricted() const { return restricted_; }
 int Account::follower_count() const { return static_cast<int>(followers_.size()); }
 int Account::following_count() const { return static_cast<int>(following_.size()); }
 bool Account::is_following(int account_id) const { return contains(following_, account_id); }
@@ -300,6 +293,13 @@ bool Account::can_delete_comment(int comment_author_id, int post_author_id) cons
 }
 
 bool Account::is_bot() const { return false; }
+bool Account::is_remote() const { return false; }
+bool Account::can_sign_in() const { return true; }
+bool Account::can_review_reports() const { return false; }
+bool Account::has_society_page() const { return false; }
+std::string Account::page_description() const { return bio_; }
+bool Account::has_roll_number(const RollNumber& /*roll*/) const { return false; }
+std::string Account::roll_number_text() const { return "-"; }
 
 // ----- Files -----
 
@@ -307,7 +307,7 @@ void Account::write(std::ostream& out) const {
     BinaryIO::write_i32(out, id_);
     BinaryIO::write_string(out, username_);
     BinaryIO::write_string(out, display_name_);
-    BinaryIO::write_string(out, password_hash_);
+    BinaryIO::write_string(out, password_.str());
     BinaryIO::write_string(out, bio_);
     BinaryIO::write_string(out, avatar_);
     BinaryIO::write_bool(out, private_);
@@ -332,8 +332,14 @@ void Account::read(std::istream& in) {
     const long long last_day = BinaryIO::read_i64(in);
 
     // A loaded record must obey the same rules as a new one.
-    if (id <= 0 || hash.size() != 16 || streak < 0 || best < streak) {
+    if (id <= 0 || streak < 0 || best < streak) {
         throw std::runtime_error("Damaged account record");
+    }
+    PasswordHash password;
+    try {
+        password = PasswordHash::parse(hash);
+    } catch (const std::invalid_argument&) {
+        throw std::runtime_error("Damaged password in an account record");
     }
     validate_username(username);
     validate_display_name(display_name);
@@ -341,7 +347,7 @@ void Account::read(std::istream& in) {
     id_ = id;
     username_ = username;
     display_name_ = display_name;
-    password_hash_ = hash;
+    password_ = password;
     set_bio(bio);
     set_avatar(avatar);
     private_ = is_private;
@@ -358,6 +364,7 @@ Account* Account::create(std::uint8_t type_tag) {
     case AccountType::Society: return new SocietyAccount();
     case AccountType::Admin: return new AdminAccount();
     case AccountType::Bot: return new BotAccount();
+    case AccountType::Remote: return new RemoteAccount();
     }
     throw std::runtime_error("Unknown account type tag " + std::to_string(type_tag));
 }

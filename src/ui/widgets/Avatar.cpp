@@ -9,7 +9,7 @@
 
 #include <algorithm>
 #include <cctype>
-#include <vector>
+#include "core/Array.h"
 
 Avatar::Avatar(ImageStore& images)
     : images_(images), account_(nullptr), clicked_(false) {}
@@ -53,7 +53,7 @@ void Avatar::paint(ImageStore& images, const Account* account, Vector2 center, f
         // First letter of the first and the last word: "Dr. Imran Khan" -> "DK".
         std::string initials;
         const std::string& name = account->display_name();
-        std::vector<char> starts;
+        Array<char> starts;
         for (std::size_t i = 0; i < name.size(); ++i) {
             if ((i == 0 || name[i - 1] == ' ') && std::isalpha(static_cast<unsigned char>(name[i]))) {
                 starts.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(name[i]))));

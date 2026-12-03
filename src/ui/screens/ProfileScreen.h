@@ -7,9 +7,10 @@
 #include "ui/widgets/IconButton.h"
 #include "ui/widgets/ScrollView.h"
 
-// 06 · Profile (R1, R2, R4, A5, X8, D5). Shows an account together with its
-// posts: counts, badges and a photo grid. As the Profile tab it always shows
-// the signed-in account.
+// 06 · Profile (R1, R2, R4, A5, X8, D5, P8). Shows an account together with
+// its posts: counts, badges and a photo grid. As the Profile tab it always
+// shows the signed-in account; on your own profile a Saved tab beside Posts
+// shows your saved collection (P8).
 class ProfileScreen : public Screen {
 public:
     // account_id is ignored when is_tab is true.
@@ -43,4 +44,7 @@ private:
     float header_height_;
     float grid_top_;
     bool can_see_;
+    bool show_saved_;         // the Saved tab is selected (own profile only)
+    Rectangle posts_tab_;
+    Rectangle saved_tab_;
 };

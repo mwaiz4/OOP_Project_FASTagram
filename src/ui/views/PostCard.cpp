@@ -1,4 +1,5 @@
 #include "ui/views/PostCard.h"
+#include "core/Array.h"
 
 #include "core/AppError.h"
 #include "core/Theme.h"
@@ -10,12 +11,15 @@
 #include "models/PollPost.h"
 #include "models/Post.h"
 #include "models/TextPost.h"
+#include "models/VideoPost.h"
 #include "services/AppContext.h"
 #include "services/PostManager.h"
 #include "services/UserManager.h"
 #include "ui/Input.h"
 #include "ui/Paint.h"
 #include "ui/Typography.h"
+#include "models/Report.h"
+#include "services/ReportQueue.h"
 #include "ui/screens/ScreenManager.h"
 #include "ui/views/CarouselPostCard.h"
 #include "ui/views/LostFoundPostCard.h"
@@ -23,13 +27,14 @@
 #include "ui/views/PhotoPostCard.h"
 #include "ui/views/PollPostCard.h"
 #include "ui/views/TextPostCard.h"
+#include "ui/views/VideoPostCard.h"
 
 #include <stdexcept>
 
 PostCard::PostCard(AppContext& ctx, ScreenManager& screens, Post& post)
     : ctx_(ctx), screens_(screens), post_(post), pop_(0.0f), avatar_(ctx.images),
       like_button_(Icon::Heart, "Like"), comment_button_(Icon::Comment, "Comments"),
-      menu_button_(Icon::Dots, "More"), name_rect_{0, 0, 0, 0}, last_width_(0.0f),
+      menu_button_(Icon::Dots, "More"), save_button_(Icon::Bookmark, "Save"), name_rect_{0, 0, 0, 0}, last_width_(0.0f),
       in_detail_(false) {}
 
 PostCard::~PostCard() = default;
@@ -76,7 +81,7 @@ void PostCard::open_menu() {
     }
     // The menu outlives this card (the card may be rebuilt before a choice is
     // made), so the callbacks capture Ids and long-lived objects only.
-    std::vector<std::pair<std::string, std::function<void()>>> options;
+    Array<std::pair<std::string, std::function<void()>>> options;
     const int post_id = post_.id();
     ScreenManager* screens = &screens_;
     AppContext* ctx = &ctx_;
@@ -104,6 +109,21 @@ void PostCard::open_menu() {
     if (post_.author_id() != me->id()) {
         const int author = post_.author_id();
         options.emplace_back("View profile", [screens, author]() { screens->open_profile(author); });
+        if (post_.group_id() == 0 && !ctx_.reports.has_reported(post_id, me->id())) {
+            // Report (I5): the reason is chosen, the queue decides the rest.
+            options.emplace_back("Report post", [screens, ctx, post_id]() {
+                Array<std::pair<std::string, std::function<void()>>> reasons;
+                for (Report::Reason reason : {Report::Reason::Spam, Report::Reason::Harassment,
+                                              Report::Reason::Inappropriate, Report::Reason::Other}) {
+                    reasons.emplace_back(Report::reason_label(reason), [screens, ctx, post_id, reason]() {
+                        if (screens->attempt([&]() { ctx->reports.report(post_id, ctx->my_id(), reason); })) {
+                            screens->toast("Thanks. An Admin will review this post.");
+                        }
+                    });
+                }
+                screens->choices("Why are you reporting this post?", reasons);
+            });
+        }
     }
     screens_.choices("Post", options);
 }
@@ -112,12 +132,7 @@ void PostCard::handle_link(const LinkText& text) {
     if (!text.link_clicked()) {
         return;
     }
-    const TextParser::Token& token = text.clicked_link();
-    if (token.kind == TextParser::Token::Kind::Hashtag) {
-        screens_.open_tag(token.value);
-    } else if (token.kind == TextParser::Token::Kind::Mention) {
-        screens_.open_profile_by_username(token.value);
-    }
+    screens_.follow_link(text.clicked_link());
 }
 
 void PostCard::update(Rectangle area, float seconds) {
@@ -168,6 +183,17 @@ void PostCard::update(Rectangle area, float seconds) {
     if (comment_button_.clicked() && !in_detail_) {
         screens_.open_post(post_.id());
     }
+    // Save to the collection (P8); a group post is never saved.
+    save_button_.set_visible(post_.group_id() == 0);
+    save_button_.set_bounds(Rectangle{area.x + area.width - 48.0f, actions_y + 2.0f, 40.0f, 40.0f});
+    save_button_.update(seconds);
+    if (save_button_.clicked()) {
+        screens_.attempt([this]() {
+            const bool saved = ctx_.posts.toggle_save(post_.id(), ctx_.my_id());
+            screens_.toast(saved ? "Saved to your collection" : "Removed from your collection");
+        });
+    }
+    save_button_.set_filled(ctx_.posts.is_saved(post_.id(), ctx_.my_id()));
 
     if (shows_caption() && caption_.height() > 0.0f) {
         caption_.set_position(area.x + 16.0f, actions_y + kActions);
@@ -208,6 +234,7 @@ void PostCard::draw(Rectangle area) const {
     comment_button_.draw();
     Typography::draw(std::to_string(post_.comment_count()), area.x + 136.0f, actions_y + 13.0f, 15.0f, theme.text,
                      true);
+    save_button_.draw();
 
     if (shows_caption() && caption_.height() > 0.0f) {
         caption_.draw();
@@ -229,6 +256,7 @@ PostCard* PostCard::create(AppContext& ctx, ScreenManager& screens, Post& post) 
     case PostType::Poll: return new PollPostCard(ctx, screens, static_cast<PollPost&>(post));
     case PostType::Notice: return new NoticePostCard(ctx, screens, static_cast<NoticePost&>(post));
     case PostType::LostFound: return new LostFoundPostCard(ctx, screens, static_cast<LostFoundPost&>(post));
+    case PostType::Video: return new VideoPostCard(ctx, screens, static_cast<VideoPost&>(post));
     }
     throw std::logic_error("No card for this kind of post");
 }

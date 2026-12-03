@@ -3,7 +3,7 @@
 #include "ui/screens/Screen.h"
 #include "ui/widgets/Button.h"
 
-#include <vector>
+#include "core/Array.h"
 
 // Switch between signed-in accounts without a password (A7). The Session
 // owns the list; switching is one call on it.
@@ -21,6 +21,6 @@ private:
         Rectangle area;
     };
 
-    std::vector<Row> rows_;
+    Array<Row> rows_;
     Button add_;
 };

@@ -1,4 +1,5 @@
 #include "services/BadgeCatalog.h"
+#include "core/Array.h"
 
 #include "models/FirstPostBadge.h"
 #include "models/StreakBadge.h"
@@ -15,10 +16,10 @@ BadgeCatalog::~BadgeCatalog() {
     }
 }
 
-const std::vector<Badge*>& BadgeCatalog::all() const { return badges_; }
+const Array<Badge*>& BadgeCatalog::all() const { return badges_; }
 
-std::vector<const Badge*> BadgeCatalog::earned(const Profile& profile) const {
-    std::vector<const Badge*> result;
+Array<const Badge*> BadgeCatalog::earned(const Profile& profile) const {
+    Array<const Badge*> result;
     for (const Badge* badge : badges_) {
         if (badge->is_earned(profile)) {  // each badge decides for itself
             result.push_back(badge);

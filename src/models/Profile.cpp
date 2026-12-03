@@ -1,15 +1,16 @@
 #include "models/Profile.h"
+#include "core/Array.h"
 
 #include "models/Account.h"
 #include "models/Post.h"
 
 #include <ostream>
 
-Profile::Profile(const Account& account, const std::vector<const Post*>& posts)
+Profile::Profile(const Account& account, const Array<const Post*>& posts)
     : account_(account), posts_(posts) {}
 
 const Account& Profile::account() const { return account_; }
-const std::vector<const Post*>& Profile::posts() const { return posts_; }
+const Array<const Post*>& Profile::posts() const { return posts_; }
 int Profile::post_count() const { return static_cast<int>(posts_.size()); }
 int Profile::follower_count() const { return account_.follower_count(); }
 int Profile::following_count() const { return account_.following_count(); }

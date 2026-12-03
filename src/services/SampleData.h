@@ -5,14 +5,14 @@ struct AppContext;
 
 // First-run content (section 3.4): sample accounts of every type, the
 // practice-partner bot, posts of every kind, comments, chats and groups, so
-// every feature can be demonstrated on one computer. All pictures are drawn
-// in code and saved as PNG files (section 8), so the project needs no
-// downloaded artwork.
+// every feature can be demonstrated on one computer. The sample photos,
+// videos and profile pictures are real files in resources/images; only the
+// app icon is drawn in code.
 class SampleData {
 public:
     SampleData() = delete;
 
-    // Draws any missing picture in resources/images (app icon, art, posts, avatars).
+    // Makes the image folders and draws the app icon if it is missing.
     static void ensure_pictures(ImageStore& images);
 
     // Fills empty data with the sample campus. Returns false if data existed.

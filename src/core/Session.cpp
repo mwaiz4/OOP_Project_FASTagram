@@ -1,11 +1,12 @@
 #include "core/Session.h"
+#include "core/Array.h"
 
 #include <algorithm>
 #include <stdexcept>
 
 bool Session::is_logged_in() const { return current_id_ != 0; }
 int Session::current_id() const { return current_id_; }
-const std::vector<int>& Session::open_accounts() const { return open_; }
+const Array<int>& Session::open_accounts() const { return open_; }
 
 bool Session::is_open(int account_id) const {
     return std::find(open_.begin(), open_.end(), account_id) != open_.end();

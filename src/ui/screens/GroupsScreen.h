@@ -5,7 +5,7 @@
 #include "ui/widgets/ScrollView.h"
 #include "ui/widgets/TextBox.h"
 
-#include <vector>
+#include "core/Array.h"
 
 class Group;
 
@@ -29,8 +29,8 @@ private:
     TextBox description_;
     Button create_;
     ScrollView scroll_;
-    std::vector<Row> groups_;
-    std::vector<Row> societies_;
+    Array<Row> groups_;
+    Array<Row> societies_;
     float groups_label_y_;
     float societies_label_y_;
 };

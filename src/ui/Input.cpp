@@ -1,4 +1,5 @@
 #include "ui/Input.h"
+#include "core/Array.h"
 
 #include <cmath>
 
@@ -12,10 +13,10 @@ bool Input::blocked_ = false;
 int Input::cursor_ = MOUSE_CURSOR_DEFAULT;
 double Input::last_press_time_ = -10.0;
 Vector2 Input::last_press_pos_{0.0f, 0.0f};
-std::vector<Rectangle> Input::clips_;
+Array<Rectangle> Input::clips_;
 std::string Input::tooltip_;
 Vector2 Input::tooltip_pos_{0.0f, 0.0f};
-std::vector<Rectangle> Input::widget_bounds_;
+Array<Rectangle> Input::widget_bounds_;
 
 void Input::begin_frame(float) {
     mouse_ = GetMousePosition();
@@ -125,4 +126,4 @@ const std::string& Input::tooltip() { return tooltip_; }
 Vector2 Input::tooltip_position() { return tooltip_pos_; }
 
 void Input::note_widget(Rectangle bounds) { widget_bounds_.push_back(bounds); }
-const std::vector<Rectangle>& Input::widget_bounds() { return widget_bounds_; }
+const Array<Rectangle>& Input::widget_bounds() { return widget_bounds_; }

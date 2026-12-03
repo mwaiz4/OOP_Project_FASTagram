@@ -3,7 +3,7 @@
 #include "raylib.h"
 
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
 // One view of the mouse for the whole frame. A click is handed to the first
 // control that asks for it and then consumed, so a click on the bottom bar
@@ -39,7 +39,7 @@ public:
 
     // Bounds of every widget updated this frame, for the F1 layout overlay.
     static void note_widget(Rectangle bounds);
-    static const std::vector<Rectangle>& widget_bounds();
+    static const Array<Rectangle>& widget_bounds();
 
 private:
     static bool inside_clip(Vector2 point);
@@ -54,8 +54,8 @@ private:
     static int cursor_;
     static double last_press_time_;
     static Vector2 last_press_pos_;
-    static std::vector<Rectangle> clips_;
+    static Array<Rectangle> clips_;
     static std::string tooltip_;
     static Vector2 tooltip_pos_;
-    static std::vector<Rectangle> widget_bounds_;
+    static Array<Rectangle> widget_bounds_;
 };

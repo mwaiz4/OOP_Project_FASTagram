@@ -1,4 +1,5 @@
 #include "ui/widgets/Modal.h"
+#include "core/Array.h"
 
 #include "core/Theme.h"
 #include "ui/Input.h"
@@ -51,7 +52,7 @@ void Modal::alert(const std::string& title, const std::string& message) {
 }
 
 void Modal::choices(const std::string& title,
-                    const std::vector<std::pair<std::string, std::function<void()>>>& options) {
+                    const Array<std::pair<std::string, std::function<void()>>>& options) {
     open(Kind::Choices, title, "");
     for (const auto& option : options) {
         options_.push_back(std::make_unique<Button>(option.first, Button::Style::Outline));

@@ -415,7 +415,13 @@ Makefile
 
 # FASTagram run-time data and generated files
 /data/
-/resources/images/
+/data2/
+# Pictures and videos people make in the app; the shipped sample media
+# (posts/sample_*, avatars/, art/, app_icon.png) are tracked.
+/resources/images/posts/p_*
+/resources/images/posts/v_*
+/resources/images/chat/
 *.damaged
 *.tmp
 /*.slnx
+/data_backup_before_new_media/

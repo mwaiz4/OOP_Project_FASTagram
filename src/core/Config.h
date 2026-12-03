@@ -13,6 +13,7 @@ public:
     int window_width = 480;
     int window_height = 820;
     int usage_limit_minutes = 0;           // 0 = no reminder (feature T5 not chosen)
+    bool desktop_notifications = true;     // operating-system notifications (B9)
     std::map<std::string, int> next_ids;   // "account" -> 12, "post" -> 40, ...
 
     int next_id(const std::string& kind) const;  // 1 when unknown

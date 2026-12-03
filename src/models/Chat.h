@@ -4,7 +4,7 @@
 #include "core/Time.h"
 
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
 class Message;
 
@@ -26,17 +26,23 @@ public:
     int id() const;
     bool involves(int user_id) const;
     int other_than(int user_id) const;
+    int user_a() const;
+    int user_b() const;
     const Time& last_activity() const;
 
     void add(Message* message);  // takes ownership
-    const std::vector<Message*>& messages() const;
+    const Array<Message*>& messages() const;
     const Message* last() const;
     int max_message_id() const;
 
     std::string summary_for(int viewer_id) const;  // "You: see you at 5"
     int unread_for(int viewer_id) const;
     int mark_seen_by(int viewer_id);               // returns how many changed
-    int mark_delivered_older_than(const Time& cutoff);
+    // Messages sent up to the cutoff become Delivered, except those of
+    // skip_sender (whose messages wait for the network to confirm, B2).
+    int mark_delivered_older_than(const Time& cutoff, int skip_sender = 0);
+    // One message becomes Delivered (the other computer confirmed it).
+    bool mark_delivered(int message_id);
 
     // Messages are written inside their chat: tag, then the message itself.
     void write(std::ostream& out) const override;
@@ -49,6 +55,6 @@ private:
     int user_a_;
     int user_b_;
     Time created_;
-    std::vector<Message*> messages_;  // owned
+    Array<Message*> messages_;  // owned
     static int next_id_;
 };

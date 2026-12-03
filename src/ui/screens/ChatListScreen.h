@@ -4,7 +4,7 @@
 #include "ui/widgets/ScrollView.h"
 #include "ui/widgets/TextBox.h"
 
-#include <vector>
+#include "core/Array.h"
 
 class Account;
 class Chat;
@@ -31,6 +31,6 @@ private:
 
     TextBox search_;
     ScrollView scroll_;
-    std::vector<ChatRow> chats_;
-    std::vector<PersonRow> people_;
+    Array<ChatRow> chats_;
+    Array<PersonRow> people_;
 };

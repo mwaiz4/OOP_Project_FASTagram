@@ -1,6 +1,6 @@
 #pragma once
 
-#include <vector>
+#include "core/Array.h"
 
 class Badge;
 class Profile;
@@ -15,9 +15,9 @@ public:
     BadgeCatalog(const BadgeCatalog&) = delete;
     BadgeCatalog& operator=(const BadgeCatalog&) = delete;
 
-    const std::vector<Badge*>& all() const;
-    std::vector<const Badge*> earned(const Profile& profile) const;
+    const Array<Badge*>& all() const;
+    Array<const Badge*> earned(const Profile& profile) const;
 
 private:
-    std::vector<Badge*> badges_;  // owned
+    Array<Badge*> badges_;  // owned
 };

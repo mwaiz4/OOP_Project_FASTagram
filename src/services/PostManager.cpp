@@ -1,4 +1,5 @@
 #include "services/PostManager.h"
+#include "core/Array.h"
 
 #include "core/BinaryIO.h"
 #include "core/EventBus.h"
@@ -24,7 +25,7 @@
 
 namespace {
 
-void sort_newest_first(std::vector<Post*>& posts) {
+void sort_newest_first(Array<Post*>& posts) {
     const NewestFirstOrder newest;
     std::sort(posts.begin(), posts.end(),
               [&newest](const Post* a, const Post* b) { return newest(a, b); });
@@ -48,6 +49,7 @@ void PostManager::clear() {
     }
     pending_.clear();
     posts_.clear();
+    saved_.clear();
 }
 
 // ----- Creating -----
@@ -104,7 +106,7 @@ Post* PostManager::find(int post_id) const {
     return nullptr;
 }
 
-const std::vector<Post*>& PostManager::all() const { return posts_; }
+const Array<Post*>& PostManager::all() const { return posts_; }
 
 Post* PostManager::require(int post_id) const {
     Post* post = find(post_id);
@@ -129,9 +131,9 @@ bool PostManager::can_view(const Post& post, int viewer_id) const {
     return users_.can_see_content(viewer_id, post.author_id());
 }
 
-std::vector<Post*> PostManager::home_feed(int viewer_id, const FeedOrder& order) const {
+Array<Post*> PostManager::home_feed(int viewer_id, const FeedOrder& order) const {
     const Account* viewer = users_.find(viewer_id);
-    std::vector<Post*> feed;
+    Array<Post*> feed;
     if (viewer == nullptr) {
         return feed;
     }
@@ -150,9 +152,9 @@ std::vector<Post*> PostManager::home_feed(int viewer_id, const FeedOrder& order)
     return feed;
 }
 
-std::vector<Post*> PostManager::explore(int viewer_id) const {
+Array<Post*> PostManager::explore(int viewer_id) const {
     const Account* viewer = users_.find(viewer_id);
-    std::vector<Post*> result;
+    Array<Post*> result;
     for (Post* post : posts_) {
         const Account* author = users_.find(post->author_id());
         if (author == nullptr || post->is_pinned() || post->author_id() == viewer_id ||
@@ -168,8 +170,8 @@ std::vector<Post*> PostManager::explore(int viewer_id) const {
     return result;
 }
 
-std::vector<Post*> PostManager::notices(int viewer_id) const {
-    std::vector<Post*> result;
+Array<Post*> PostManager::notices(int viewer_id) const {
+    Array<Post*> result;
     for (Post* post : posts_) {
         if (post->is_pinned() && can_view(*post, viewer_id)) {
             result.push_back(post);
@@ -179,8 +181,8 @@ std::vector<Post*> PostManager::notices(int viewer_id) const {
     return result;
 }
 
-std::vector<Post*> PostManager::lost_and_found(int viewer_id) const {
-    std::vector<Post*> result;
+Array<Post*> PostManager::lost_and_found(int viewer_id) const {
+    Array<Post*> result;
     for (Post* post : posts_) {
         if (dynamic_cast<LostFoundPost*>(post) != nullptr && can_view(*post, viewer_id)) {
             result.push_back(post);
@@ -190,8 +192,8 @@ std::vector<Post*> PostManager::lost_and_found(int viewer_id) const {
     return result;
 }
 
-std::vector<Post*> PostManager::posts_by(int author_id, int viewer_id) const {
-    std::vector<Post*> result;
+Array<Post*> PostManager::posts_by(int author_id, int viewer_id) const {
+    Array<Post*> result;
     for (Post* post : posts_) {
         if (post->author_id() == author_id && can_view(*post, viewer_id)) {
             result.push_back(post);
@@ -201,8 +203,8 @@ std::vector<Post*> PostManager::posts_by(int author_id, int viewer_id) const {
     return result;
 }
 
-std::vector<Post*> PostManager::group_feed(int group_id) const {
-    std::vector<Post*> result;
+Array<Post*> PostManager::group_feed(int group_id) const {
+    Array<Post*> result;
     for (Post* post : posts_) {
         if (group_id > 0 && post->group_id() == group_id) {
             result.push_back(post);
@@ -217,7 +219,7 @@ Profile PostManager::profile_of(int account_id, int viewer_id) const {
     if (account == nullptr) {
         throw ValidationError("That account no longer exists");
     }
-    std::vector<const Post*> posts;
+    Array<const Post*> posts;
     for (const Post* post : posts_) {
         if (post->author_id() == account_id && post->group_id() == 0 &&
             (account_id == viewer_id || can_view(*post, viewer_id))) {
@@ -313,17 +315,23 @@ void PostManager::destroy(Post* post) {
     event.post_id = post->id();
     events_.publish(event);
 
-    const std::vector<std::string> images = post->image_names();
+    // The saved entries go with the post (section 7): collections hold Ids,
+    // so nothing else refers to it.
+    for (auto& entry : saved_) {
+        entry.second.remove(post->id());
+    }
+
+    const Array<std::string> images = post->image_names();
     delete post;  // its destructor deletes its comments
     delete_unused_images(images);
     mark_changed();
 }
 
-void PostManager::delete_unused_images(const std::vector<std::string>& names) {
+void PostManager::delete_unused_images(const Array<std::string>& names) {
     for (const std::string& name : names) {
         bool used = false;
         for (const Post* other : posts_) {
-            const std::vector<std::string> others = other->image_names();
+            const Array<std::string> others = other->image_names();
             if (std::find(others.begin(), others.end(), name) != others.end()) {
                 used = true;
                 break;
@@ -331,7 +339,7 @@ void PostManager::delete_unused_images(const std::vector<std::string>& names) {
         }
         for (const DeletePostAction* action : pending_) {
             if (action->post() != nullptr) {
-                const std::vector<std::string> others = action->post()->image_names();
+                const Array<std::string> others = action->post()->image_names();
                 used = used || std::find(others.begin(), others.end(), name) != others.end();
             }
         }
@@ -493,7 +501,7 @@ void PostManager::purge_user(int user_id) {
             ++it;
         }
     }
-    std::vector<Post*> theirs;
+    Array<Post*> theirs;
     for (Post* post : posts_) {
         if (post->author_id() == user_id) {
             theirs.push_back(post);
@@ -505,15 +513,52 @@ void PostManager::purge_user(int user_id) {
         posts_.erase(std::remove(posts_.begin(), posts_.end(), post), posts_.end());
         destroy(post);
     }
+    saved_.erase(user_id);
     mark_changed();
 }
 
 void PostManager::purge_group(int group_id) {
-    std::vector<Post*> group_posts = group_feed(group_id);
+    Array<Post*> group_posts = group_feed(group_id);
     for (Post* post : group_posts) {
         posts_.erase(std::remove(posts_.begin(), posts_.end(), post), posts_.end());
         destroy(post);
     }
+}
+
+// ----- Saved collections (P8) -----
+
+bool PostManager::toggle_save(int post_id, int user_id) {
+    require_visible(post_id, user_id);
+    auto found = saved_.find(user_id);
+    if (found == saved_.end()) {
+        found = saved_.emplace(user_id, SavedCollection(user_id)).first;
+    }
+    const bool saved = found->second.toggle(post_id);
+    if (found->second.empty()) {
+        saved_.erase(found);
+    }
+    mark_changed();
+    return saved;
+}
+
+bool PostManager::is_saved(int post_id, int user_id) const {
+    const auto found = saved_.find(user_id);
+    return found != saved_.end() && found->second.contains(post_id);
+}
+
+Array<Post*> PostManager::saved_posts(int user_id) const {
+    Array<Post*> result;
+    const auto found = saved_.find(user_id);
+    if (found == saved_.end()) {
+        return result;
+    }
+    for (int id : found->second.post_ids()) {
+        Post* post = find(id);
+        if (post != nullptr && can_view(*post, user_id)) {
+            result.push_back(post);
+        }
+    }
+    return result;
 }
 
 // ----- Files -----
@@ -534,7 +579,7 @@ void PostManager::save(const FileManager& files) {
         }
     });
     files.save_binary("comments.dat", [this](std::ostream& out) {
-        std::vector<const Post*> with_comments;
+        Array<const Post*> with_comments;
         for (const Post* post : posts_) {
             if (!post->comments().empty()) {
                 with_comments.push_back(post);
@@ -550,10 +595,17 @@ void PostManager::save(const FileManager& files) {
         }
     });
     changed_ = false;
+    files.save_binary("saved.dat", [this](std::ostream& out) {
+        BinaryIO::write_header(out, static_cast<std::uint32_t>(saved_.size()));
+        for (const auto& entry : saved_) {
+            BinaryIO::write_record(out, 1, entry.second);
+        }
+    });
 }
 
 void PostManager::load(const FileManager& files) {
-    std::vector<Post*> loaded;
+    Array<Post*> loaded;
+    std::map<int, SavedCollection> saved;
     const auto find_loaded = [&loaded](int id) -> Post* {
         for (Post* post : loaded) {
             if (post->id() == id) {
@@ -604,6 +656,27 @@ void PostManager::load(const FileManager& files) {
                 }
             }
         });
+        files.load_binary("saved.dat", [&saved, &find_loaded](std::istream& in) {
+            const std::uint32_t count = BinaryIO::read_header(in);
+            for (std::uint32_t i = 0; i < count; ++i) {
+                std::string bytes;
+                if (BinaryIO::read_record(in, bytes) != 1) {
+                    throw std::runtime_error("unknown saved collection type tag");
+                }
+                SavedCollection collection;
+                BinaryIO::read_into(bytes, collection);
+                // Entries of posts that no longer exist are dropped.
+                SavedCollection kept(collection.owner_id());
+                for (auto it = collection.post_ids().rbegin(); it != collection.post_ids().rend(); ++it) {
+                    if (find_loaded(*it) != nullptr) {
+                        kept.toggle(*it);
+                    }
+                }
+                if (!kept.empty()) {
+                    saved[kept.owner_id()] = kept;
+                }
+            }
+        });
     } catch (...) {
         for (Post* post : loaded) {
             delete post;
@@ -613,6 +686,7 @@ void PostManager::load(const FileManager& files) {
 
     clear();
     posts_ = loaded;
+    saved_ = saved;
     int max_post = 0;
     int max_comment = 0;
     for (const Post* post : posts_) {

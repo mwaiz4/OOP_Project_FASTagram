@@ -1,4 +1,5 @@
 #include "models/Comment.h"
+#include "core/Array.h"
 
 #include "core/BinaryIO.h"
 #include "core/TextParser.h"
@@ -51,7 +52,7 @@ int Comment::post_id() const { return post_id_; }
 int Comment::author_id() const { return author_id_; }
 const std::string& Comment::text() const { return text_; }
 const Time& Comment::created() const { return created_; }
-const std::vector<Comment*>& Comment::replies() const { return replies_; }
+const Array<Comment*>& Comment::replies() const { return replies_; }
 bool Comment::is_collapsed() const { return collapsed_; }
 void Comment::set_collapsed(bool collapsed) { collapsed_ = collapsed; }
 

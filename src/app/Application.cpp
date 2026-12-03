@@ -1,4 +1,5 @@
 #include "app/Application.h"
+#include "core/Array.h"
 
 #include "raylib.h"
 
@@ -12,6 +13,7 @@
 #include "models/Message.h"
 #include "models/Notification.h"
 #include "models/Post.h"
+#include "platform/MediaSource.h"
 #include "services/SampleData.h"
 #include "ui/Typography.h"
 #include "ui/screens/ScreenManager.h"
@@ -23,16 +25,19 @@
 
 namespace fs = std::filesystem;
 
-Application::Application()
-    : files_("data"),
+Application::Application(const std::string& data_dir)
+    : files_(data_dir),
       users_(events_),
       posts_(users_, images_, events_),
       chats_(users_, events_),
-      notifications_(users_),
+      network_(users_, chats_, events_),
+      notifications_(users_, events_),
       search_(users_, posts_),
       groups_(users_, events_),
+      reports_(users_, posts_, events_),
       logger_(files_, users_),
-      ctx_{session_, events_, files_, images_, users_, posts_, chats_, notifications_, search_, groups_, badges_},
+      ctx_{session_, events_, files_, images_, users_, posts_, chats_, notifications_, search_, groups_, badges_,
+           reports_, network_},
       save_timer_(0.0f),
       dark_seen_(false) {
     find_project_root();
@@ -54,6 +59,12 @@ Application::Application()
     SetWindowMinSize(kMinWidth, kMinHeight);
     SetTargetFPS(60);
     SetExitKey(KEY_NULL);  // Esc means "back" in this app
+    // Video posts and the camera: sound through raylib, pictures through
+    // Windows Media Foundation. Without them the rest of the app still works.
+    InitAudioDevice();
+    if (!MediaSource::startup()) {
+        std::cerr << "FASTagram: video and camera are not available on this computer\n";
+    }
     Typography::load();
     Theme::set_dark(config_.dark_theme);
     dark_seen_ = config_.dark_theme;
@@ -61,8 +72,10 @@ Application::Application()
     // Listeners hear events in this order; notifications and the log come last.
     events_.subscribe(&posts_);
     events_.subscribe(&chats_);
+    events_.subscribe(&network_);
     events_.subscribe(&groups_);
     events_.subscribe(&search_);
+    events_.subscribe(&reports_);
     events_.subscribe(&notifications_);
     events_.subscribe(&logger_);
 
@@ -77,6 +90,7 @@ Application::Application()
     save_all();
 
     screens_.reset(new ScreenManager(ctx_));
+    screens_->desktop_alerts().set_enabled(config_.desktop_notifications);
     screens_->start();
     if (!startup_errors_.empty()) {
         // Every startup problem is shown in one place, not as a crash (D3).
@@ -100,17 +114,23 @@ Application::~Application() {
     }
     events_.unsubscribe(&logger_);
     events_.unsubscribe(&notifications_);
+    events_.unsubscribe(&reports_);
     events_.unsubscribe(&search_);
     events_.unsubscribe(&groups_);
+    events_.unsubscribe(&network_);
     events_.unsubscribe(&chats_);
     events_.unsubscribe(&posts_);
     screens_.reset();      // screens release their textures while the window exists
+    if (IsAudioDeviceReady()) {
+        CloseAudioDevice();  // after the video players closed their streams
+    }
+    MediaSource::shutdown();
     images_.unload_all();
     Typography::unload();
     CloseWindow();
 }
 
-void Application::load_part(const std::vector<std::string>& names, const std::function<void()>& load) {
+void Application::load_part(const Array<std::string>& names, const std::function<void()>& load) {
     try {
         load();
     } catch (const FileError& error) {
@@ -124,10 +144,11 @@ void Application::load_part(const std::vector<std::string>& names, const std::fu
 
 void Application::load_data() {
     load_part({"users.dat", "follows.dat"}, [this]() { users_.load(files_); });
-    load_part({"posts.dat", "comments.dat"}, [this]() { posts_.load(files_); });
+    load_part({"posts.dat", "comments.dat", "saved.dat"}, [this]() { posts_.load(files_); });
     load_part({"messages.dat"}, [this]() { chats_.load(files_); });
     load_part({"notifications.dat"}, [this]() { notifications_.load(files_); });
     load_part({"groups.dat"}, [this]() { groups_.load(files_); });
+    load_part({"reports.txt"}, [this]() { reports_.load(files_); });
     if (!search_.load(files_)) {
         std::cout << "FASTagram: tags.txt was missing or damaged and has been rebuilt\n";
     }
@@ -147,6 +168,9 @@ void Application::apply_next_ids() {
 
 void Application::store_config() {
     config_.dark_theme = Theme::is_dark();
+    if (screens_) {
+        config_.desktop_notifications = screens_->desktop_alerts().enabled();
+    }
     if (IsWindowReady() && !IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE) && !IsWindowFullscreen()) {
         config_.window_width = GetScreenWidth();
         config_.window_height = GetScreenHeight();
@@ -169,6 +193,7 @@ void Application::save_all() {
     notifications_.save(files_);
     groups_.save(files_);
     search_.save(files_);
+    reports_.save(files_);
     store_config();
 }
 
@@ -181,6 +206,7 @@ void Application::save_changed() {
         if (notifications_.is_changed()) notifications_.save(files_);
         if (groups_.is_changed()) groups_.save(files_);
         if (search_.is_changed()) search_.save(files_);
+        if (reports_.is_changed()) reports_.save(files_);
         if (Theme::is_dark() != dark_seen_) {
             dark_seen_ = Theme::is_dark();
             store_config();
@@ -193,6 +219,7 @@ void Application::save_changed() {
 void Application::frame(float seconds) {
     posts_.update(seconds);  // pending deletes count down
     chats_.update(seconds);  // delivery states and the practice partner
+    network_.update();       // messages between two computers (B2)
     screens_->update(seconds);
     BeginDrawing();
     screens_->draw();

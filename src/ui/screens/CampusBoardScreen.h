@@ -6,7 +6,7 @@
 #include "ui/widgets/Chip.h"
 #include "ui/widgets/ScrollView.h"
 
-#include <vector>
+#include "core/Array.h"
 
 // 10 · Campus board (X2, X4): notices and lost-and-found items with their
 // status. (The Events column belongs to optional feature X3.)
@@ -19,7 +19,7 @@ public:
     void draw() const override;
 
 private:
-    std::vector<Chip> tabs_;
+    Array<Chip> tabs_;
     int tab_;
     Button new_;
     ScrollView scroll_;

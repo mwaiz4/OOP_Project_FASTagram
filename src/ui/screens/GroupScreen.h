@@ -6,7 +6,7 @@
 #include "ui/widgets/ScrollView.h"
 #include "ui/widgets/TextBox.h"
 
-#include <vector>
+#include "core/Array.h"
 
 // A private study group with its own feed (X6). What a person may do here
 // (post, remove posts, add members) is asked from their GroupRole, never
@@ -27,8 +27,8 @@ private:
     Button post_;
     ScrollView scroll_;
     PostList list_;
-    std::vector<Rectangle> remove_rects_;
-    std::vector<int> remove_ids_;
+    Array<Rectangle> remove_rects_;
+    Array<int> remove_ids_;
     float header_bottom_;
     bool can_view_;
 };

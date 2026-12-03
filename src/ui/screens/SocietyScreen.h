@@ -5,7 +5,7 @@
 #include "ui/widgets/Button.h"
 #include "ui/widgets/ScrollView.h"
 
-#include <vector>
+#include "core/Array.h"
 
 // 12 · Society page (X5). A society account with its members (held by Id in
 // its group), committee and posts, and a Join / Leave button.
@@ -23,7 +23,7 @@ private:
     Button members_;
     ScrollView scroll_;
     PostList list_;
-    std::vector<int> committee_;
-    std::vector<Rectangle> committee_rects_;
+    Array<int> committee_;
+    Array<Rectangle> committee_rects_;
     float header_bottom_;
 };

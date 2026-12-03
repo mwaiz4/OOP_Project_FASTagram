@@ -2,16 +2,10 @@
 
 #include "core/Serializable.h"
 #include "core/Time.h"
+#include "models/NotificationTarget.h"
 
 #include <cstdint>
 #include <string>
-
-// Where a notification leads when it is clicked (N1).
-struct NotificationTarget {
-    enum class Kind { None, Post, Profile, Chat, FollowRequests, CampusBoard };
-    Kind kind = Kind::None;
-    int id = 0;
-};
 
 enum class NotificationKind : std::uint8_t {
     Like = 1,

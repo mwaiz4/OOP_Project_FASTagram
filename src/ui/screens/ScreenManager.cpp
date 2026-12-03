@@ -1,4 +1,5 @@
 #include "ui/screens/ScreenManager.h"
+#include "core/Array.h"
 
 #include "core/AppError.h"
 #include "core/EventBus.h"
@@ -36,6 +37,8 @@
 #include "ui/screens/PostDetailScreen.h"
 #include "ui/screens/ProfileScreen.h"
 #include "ui/screens/SettingsScreen.h"
+#include "ui/screens/NetworkScreen.h"
+#include "ui/screens/ReportsScreen.h"
 #include "ui/screens/SignUpScreen.h"
 #include "ui/screens/SocietyScreen.h"
 #include "ui/screens/TagScreen.h"
@@ -44,7 +47,7 @@
 
 ScreenManager::ScreenManager(AppContext& ctx)
     : ctx_(ctx), main_(false), tab_(Tab::Home), navigated_(false),
-      back_button_(Icon::Back, "Back (Esc)") {
+      back_button_(Icon::Back, "Back (Esc)"), alerts_(ctx, true) {
     tab_buttons_.emplace_back(Icon::Home, "Home");
     tab_buttons_.emplace_back(Icon::Search, "Explore");
     tab_buttons_.emplace_back(Icon::Plus, "New post (Ctrl+N)");
@@ -62,9 +65,17 @@ ScreenManager::ScreenManager(AppContext& ctx)
         Shortcut{KEY_F11, false, fullscreen_action_},
         Shortcut{KEY_F1, false, overlay_action_},
     };
+
+    // The bell's badge listens for unread counts (F6). It hears every count
+    // once now, then only the changes.
+    ctx_.events.subscribe(&unread_);
+    ctx_.notifications.announce_all();
+    ctx_.events.subscribe(&alerts_);
 }
 
 ScreenManager::~ScreenManager() {
+    ctx_.events.unsubscribe(&alerts_);
+    ctx_.events.unsubscribe(&unread_);
     clear_all();
     for (Action* action : actions_) {
         delete action;
@@ -205,9 +216,10 @@ void ScreenManager::switch_account(int account_id) {
 }
 
 void ScreenManager::apply_pending() {
+    Screen* before = top();
     // Apply one change at a time; a change may queue further changes.
     while (!pending_.empty()) {
-        std::vector<std::function<void()>> changes;
+        Array<std::function<void()>> changes;
         changes.swap(pending_);
         for (auto& change : changes) {
             change();
@@ -215,6 +227,13 @@ void ScreenManager::apply_pending() {
     }
     if (navigated_) {
         navigated_ = false;
+        // The screen that was showing hears it is hidden, if it still exists
+        // (a screen that was closed has already been deleted).
+        const bool alive = std::find(tabs_.begin(), tabs_.end(), before) != tabs_.end() ||
+                           std::find(stack_.begin(), stack_.end(), before) != stack_.end();
+        if (before != nullptr && before != top() && alive) {
+            before->on_hide();
+        }
         if (Screen* screen = top()) {
             screen->on_show();
             // Lay the new screen out before it is first drawn, without input.
@@ -238,7 +257,7 @@ void ScreenManager::open_profile(int account_id) {
     }
     if (account_id == ctx_.my_id() && main_) {
         go_tab(Tab::Profile);
-    } else if (account->type() == AccountType::Society) {
+    } else if (account->has_society_page()) {
         open_society(account_id);  // a society name opens the society page
     } else {
         push(new ProfileScreen(ctx_, *this, account_id, false));
@@ -269,7 +288,28 @@ void ScreenManager::open_campus() { push(new CampusBoardScreen(ctx_, *this)); }
 void ScreenManager::open_settings() { push(new SettingsScreen(ctx_, *this)); }
 void ScreenManager::open_people(int id, PeopleMode mode) { push(new PeopleListScreen(ctx_, *this, id, mode)); }
 void ScreenManager::open_edit_profile() { push(new EditProfileScreen(ctx_, *this)); }
+void ScreenManager::follow_link(const TextParser::Token& token) {
+    switch (token.kind) {
+    case TextParser::Token::Kind::Hashtag:
+        open_tag(token.value);
+        break;
+    case TextParser::Token::Kind::Mention:
+        open_profile_by_username(token.value);
+        break;
+    case TextParser::Token::Kind::Link: {
+        const std::string url = token.value;
+        confirm("Open this link?", url, "Open", false, [url]() { OpenURL(url.c_str()); });
+        break;
+    }
+    case TextParser::Token::Kind::Text:
+        break;
+    }
+}
+
 void ScreenManager::open_requests() { push(new FollowRequestsScreen(ctx_, *this)); }
+void ScreenManager::open_reports() { push(new ReportsScreen(ctx_, *this)); }
+void ScreenManager::open_network() { push(new NetworkScreen(ctx_, *this)); }
+DesktopAlerts& ScreenManager::desktop_alerts() { return alerts_; }
 void ScreenManager::open_groups() { push(new GroupsScreen(ctx_, *this)); }
 void ScreenManager::open_group(int group_id) { push(new GroupScreen(ctx_, *this, group_id)); }
 void ScreenManager::open_society(int account_id) { push(new SocietyScreen(ctx_, *this, account_id)); }
@@ -319,7 +359,7 @@ void ScreenManager::alert(const std::string& title, const std::string& message) 
 }
 
 void ScreenManager::choices(const std::string& title,
-                            const std::vector<std::pair<std::string, std::function<void()>>>& options) {
+                            const Array<std::pair<std::string, std::function<void()>>>& options) {
     modal_.choices(title, options);
 }
 
@@ -346,7 +386,18 @@ void ScreenManager::handle_shortcuts() {
     }
 }
 
+VideoPlayer& ScreenManager::video() { return video_; }
+
+bool ScreenManager::full_window() const {
+    const Screen* screen = top();
+    return screen != nullptr && screen->full_window();
+}
+
 void ScreenManager::update_bars(float seconds) {
+    if (full_window()) {
+        back_button_.set_visible(false);
+        return;
+    }
     back_button_.set_visible(can_go_back());
     back_button_.set_bounds(Rectangle{Layout::top_bar().x + 6.0f, Layout::top_bar().y + 8.0f, 40.0f, 40.0f});
     back_button_.update(seconds);
@@ -368,6 +419,9 @@ void ScreenManager::update_bars(float seconds) {
                                     48.0f, 48.0f});
         const bool active = stack_.empty() && static_cast<std::size_t>(tab_) == i;
         button.set_filled(active);
+        if (i == static_cast<std::size_t>(Tab::Notifications)) {
+            button.set_badge(unread_.count_for(ctx_.my_id()));
+        }
         button.update(seconds);
         if (button.clicked()) {
             if (i == static_cast<std::size_t>(Tab::NewPost)) {
@@ -392,10 +446,12 @@ void ScreenManager::update(float seconds) {
     update_bars(seconds);
 
     if (Screen* screen = top()) {
-        Input::push_clip(Layout::content(main_ && screen->shows_bottom_bar()));
+        Input::push_clip(screen->full_window() ? Layout::window()
+                                               : Layout::content(main_ && screen->shows_bottom_bar()));
         screen->update(seconds);
         Input::pop_clip();
     }
+    video_.update(seconds);
     Input::set_blocked(false);
     apply_pending();
     Input::end_frame();
@@ -474,13 +530,17 @@ void ScreenManager::draw_overlay() const {
 void ScreenManager::draw() const {
     const Theme& theme = Theme::get();
     ClearBackground(theme.background);
-    DrawRectangleRec(Layout::column(), theme.surface);
-    if (const Screen* screen = top()) {
-        screen->draw();
-    }
-    draw_top_bar();
-    if (main_ && top() != nullptr && top()->shows_bottom_bar()) {
-        draw_bottom_bar();
+    if (full_window()) {
+        top()->draw();  // a full-window screen (login) draws its own frame
+    } else {
+        DrawRectangleRec(Layout::column(), theme.surface);
+        if (const Screen* screen = top()) {
+            screen->draw();
+        }
+        draw_top_bar();
+        if (main_ && top() != nullptr && top()->shows_bottom_bar()) {
+            draw_bottom_bar();
+        }
     }
     toast_.draw();
     modal_.draw();

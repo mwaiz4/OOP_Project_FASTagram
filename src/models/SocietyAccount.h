@@ -19,6 +19,8 @@ public:
     std::string badge() const override;
     std::string subtitle() const override;
     bool can_post_notice() const override;
+    bool has_society_page() const override;
+    std::string page_description() const override;
 
     void write(std::ostream& out) const override;
     void read(std::istream& in) override;

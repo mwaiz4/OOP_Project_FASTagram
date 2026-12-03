@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstddef>
-#include <vector>
+#include "core/Array.h"
 
 class Filter;
 class Picture;
@@ -34,5 +34,5 @@ public:
     Picture apply(const Picture& source) const;
 
 private:
-    std::vector<Filter*> filters_;  // owned
+    Array<Filter*> filters_;  // owned
 };

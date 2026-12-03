@@ -182,6 +182,42 @@ void Icons::draw(Icon icon, Vector2 c, float size, Color color, bool filled) {
         line(c, s, -0.2f, -0.08f, -0.2f, 0.0f, t, color);
         line(c, s, 0.2f, -0.08f, 0.2f, 0.0f, t, color);
         break;
+    case Icon::Play:
+        DrawTriangle(at(c, s, -0.26f, -0.38f), at(c, s, -0.26f, 0.38f), at(c, s, 0.38f, 0.0f), color);
+        break;
+    case Icon::Pause:
+        DrawRectangleV(at(c, s, -0.3f, -0.36f), Vector2{0.2f * s, 0.72f * s}, color);
+        DrawRectangleV(at(c, s, 0.1f, -0.36f), Vector2{0.2f * s, 0.72f * s}, color);
+        break;
+    case Icon::Shutter:
+        DrawRectangleRoundedLinesEx(Rectangle{c.x - 0.42f * s, c.y - 0.24f * s, 0.84f * s, 0.6f * s}, 0.2f, 6, t,
+                                    color);
+        line(c, s, -0.16f, -0.24f, -0.1f, -0.36f, t, color);
+        line(c, s, -0.1f, -0.36f, 0.1f, -0.36f, t, color);
+        line(c, s, 0.1f, -0.36f, 0.16f, -0.24f, t, color);
+        ring(at(c, s, 0.0f, 0.06f), 0.16f * s, t, color);
+        if (filled) {
+            DrawCircleV(at(c, s, 0.0f, 0.06f), 0.1f * s, color);
+        }
+        break;
+    case Icon::Video:
+        DrawRectangleRoundedLinesEx(Rectangle{c.x - 0.42f * s, c.y - 0.26f * s, 0.6f * s, 0.52f * s}, 0.2f, 6, t,
+                                    color);
+        DrawTriangle(at(c, s, 0.2f, 0.0f), at(c, s, 0.44f, 0.2f), at(c, s, 0.44f, -0.2f), color);
+        break;
+    case Icon::Speaker:
+    case Icon::SpeakerOff:
+        DrawRectangleV(at(c, s, -0.4f, -0.12f), Vector2{0.16f * s, 0.24f * s}, color);
+        DrawTriangle(at(c, s, -0.26f, -0.12f), at(c, s, -0.26f, 0.12f), at(c, s, 0.02f, 0.34f), color);
+        DrawTriangle(at(c, s, -0.26f, -0.12f), at(c, s, 0.02f, 0.34f), at(c, s, 0.02f, -0.34f), color);
+        if (icon == Icon::Speaker) {
+            ring(at(c, s, 0.02f, 0.0f), 0.18f * s, t, color, -50.0f, 50.0f);
+            ring(at(c, s, 0.02f, 0.0f), 0.34f * s, t, color, -50.0f, 50.0f);
+        } else {
+            line(c, s, 0.14f, -0.14f, 0.42f, 0.14f, t, color);
+            line(c, s, 0.14f, 0.14f, 0.42f, -0.14f, t, color);
+        }
+        break;
     case Icon::Trash:
         line(c, s, -0.36f, -0.26f, 0.36f, -0.26f, t, color);
         line(c, s, -0.12f, -0.38f, 0.12f, -0.38f, t, color);

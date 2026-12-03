@@ -8,7 +8,7 @@
 #include <memory>
 #include <string>
 #include <utility>
-#include <vector>
+#include "core/Array.h"
 
 // The one dialog class of the program (T4): "Are you sure?" confirmations,
 // a single text prompt, a plain message, or a short menu of choices. While it
@@ -23,7 +23,7 @@ public:
                 std::function<void(const std::string&)> on_submit);
     void alert(const std::string& title, const std::string& message);
     void choices(const std::string& title,
-                 const std::vector<std::pair<std::string, std::function<void()>>>& options);
+                 const Array<std::pair<std::string, std::function<void()>>>& options);
 
     bool is_open() const;
     void close();
@@ -44,8 +44,8 @@ private:
     Button primary_;
     Button secondary_;
     TextBox input_;
-    std::vector<std::unique_ptr<Button>> options_;  // owned option buttons
-    std::vector<std::function<void()>> option_actions_;
+    Array<std::unique_ptr<Button>> options_;  // owned option buttons
+    Array<std::function<void()>> option_actions_;
     std::function<void()> on_yes_;
     std::function<void(const std::string&)> on_submit_;
 };

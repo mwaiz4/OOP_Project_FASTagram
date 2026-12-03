@@ -8,7 +8,7 @@
 
 #include <map>
 #include <memory>
-#include <vector>
+#include "core/Array.h"
 
 class Comment;
 class Post;
@@ -39,7 +39,7 @@ private:
         bool can_delete;
     };
 
-    void add_rows(const std::vector<Comment*>& comments, int depth, float& y, float width, float seconds);
+    void add_rows(const Array<Comment*>& comments, int depth, float& y, float width, float seconds);
     void send();
 
     int post_id_;
@@ -51,6 +51,6 @@ private:
     IconButton cancel_reply_;
     int replying_to_;
     std::map<int, LinkText> texts_;  // one laid-out text per comment Id
-    std::vector<Row> rows_;
+    Array<Row> rows_;
     float comments_label_y_;
 };

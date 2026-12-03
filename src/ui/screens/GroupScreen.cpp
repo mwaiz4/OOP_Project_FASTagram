@@ -1,4 +1,5 @@
 #include "ui/screens/GroupScreen.h"
+#include "core/Array.h"
 
 #include "core/Theme.h"
 #include "models/Group.h"
@@ -93,7 +94,7 @@ void GroupScreen::update(float seconds) {
     }
     header_bottom_ = y;
 
-    list_.set_posts(can_view_ ? ctx_.posts.group_feed(group_id_) : std::vector<Post*>());
+    list_.set_posts(can_view_ ? ctx_.posts.group_feed(group_id_) : Array<Post*>());
     const float height = list_.update(c.x, y + 8.0f, c.width, scroll_, seconds);
     // Moderators and the owner may remove anyone's post; the role says so.
     remove_rects_.clear();

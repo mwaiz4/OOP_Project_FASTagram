@@ -11,3 +11,5 @@ std::string AdminAccount::badge() const { return "Admin"; }
 bool AdminAccount::can_post_notice() const { return true; }
 bool AdminAccount::can_delete_post(int) const { return true; }
 bool AdminAccount::can_delete_comment(int, int) const { return true; }
+
+bool AdminAccount::can_review_reports() const { return true; }

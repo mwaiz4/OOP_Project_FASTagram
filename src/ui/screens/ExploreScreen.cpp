@@ -14,7 +14,7 @@
 
 ExploreScreen::ExploreScreen(AppContext& ctx, ScreenManager& screens)
     : Screen(ctx, screens), search_("Search people, posts and #tags", 60), grid_(ctx, screens),
-      results_grid_(ctx, screens), posts_label_y_(0.0f), people_label_y_(0.0f), tags_label_y_(0.0f),
+      results_grid_(ctx, screens), clear_recent_{0.0f, 0.0f, 0.0f, 0.0f}, recent_label_y_(0.0f), posts_label_y_(0.0f), people_label_y_(0.0f), tags_label_y_(0.0f),
       seen_posts_(-1), seen_users_(-1) {}
 
 void ExploreScreen::on_show() {
@@ -49,6 +49,9 @@ void ExploreScreen::update(float seconds) {
         }
     }
 
+    if (search_.submitted()) {
+        ctx_.search.remember(ctx_.my_id(), search_.text());
+    }
     const std::string query = search_.text();
     const bool posts_changed = ctx_.posts.revision() != seen_posts_ || ctx_.users.revision() != seen_users_;
     if (query != last_query_ || posts_changed) {
@@ -72,7 +75,43 @@ void ExploreScreen::update(float seconds) {
     float y = scroll_.content_top();
     people_.clear();
     tags_.clear();
+    recent_.clear();
     if (query.empty()) {
+        // Recent searches (Q3): a click searches again, x forgets one.
+        const RecentSearches& recent = ctx_.search.recent(ctx_.my_id());
+        if (!recent.empty()) {
+            recent_label_y_ = y + 6.0f;
+            clear_recent_ = Rectangle{c.x + c.width - 76.0f, y + 6.0f, 60.0f, 20.0f};
+            if (Input::hover(clear_recent_)) {
+                Input::request_cursor(MOUSE_CURSOR_POINTING_HAND);
+            }
+            if (Input::clicked(clear_recent_)) {
+                ctx_.search.clear_recent(ctx_.my_id());
+            }
+            y += 32.0f;
+            for (std::size_t i = 0; i < recent.size(); ++i) {
+                const Rectangle row{c.x, y, c.width, 38.0f};
+                const Rectangle remove{c.x + c.width - 44.0f, y + 5.0f, 28.0f, 28.0f};
+                recent_.push_back(RecentRow{recent[i].text(), row, remove});
+                y += 38.0f;
+            }
+            y += 8.0f;
+            // Act after building the rows: removing changes the history.
+            for (std::size_t i = 0; i < recent_.size(); ++i) {
+                if (Input::clicked(recent_[i].remove)) {
+                    ctx_.search.forget_recent(ctx_.my_id(), i);
+                    break;
+                }
+                if (Input::hover(recent_[i].area)) {
+                    Input::request_cursor(MOUSE_CURSOR_POINTING_HAND);
+                }
+                if (Input::clicked(recent_[i].area)) {
+                    search_.set_text(recent_[i].text);
+                    ctx_.search.remember(ctx_.my_id(), recent_[i].text);
+                    break;
+                }
+            }
+        }
         y += grid_.update(c.x, y, c.width, scroll_);
     } else {
         people_label_y_ = y + 6.0f;
@@ -84,6 +123,7 @@ void ExploreScreen::update(float seconds) {
                 Input::request_cursor(MOUSE_CURSOR_POINTING_HAND);
             }
             if (Input::clicked(row)) {
+                ctx_.search.remember(ctx_.my_id(), query);
                 screens_.open_profile(account->id());
             }
             y += 58.0f;
@@ -95,6 +135,7 @@ void ExploreScreen::update(float seconds) {
             const Rectangle row{c.x, y, c.width, 40.0f};
             tags_.push_back(TagRow{tag, row});
             if (Input::clicked(row)) {
+                ctx_.search.remember(ctx_.my_id(), query);
                 screens_.open_tag(tag);
             }
             y += 40.0f;
@@ -120,6 +161,18 @@ void ExploreScreen::draw() const {
     }
     scroll_.begin_draw();
     if (search_.text().empty()) {
+        if (!recent_.empty()) {
+            Typography::draw("RECENT", c.x + 16.0f, recent_label_y_ + 6.0f, 12.0f, theme.text_muted, true);
+            Typography::draw("Clear", clear_recent_.x + 18.0f, clear_recent_.y + 2.0f, 13.0f, theme.accent, true);
+            for (const RecentRow& row : recent_) {
+                if (Input::hover(row.area)) {
+                    DrawRectangleRec(row.area, theme.surface_alt);
+                }
+                Icons::draw(Icon::Search, Vector2{row.area.x + 28.0f, row.area.y + 19.0f}, 16.0f, theme.text_muted);
+                Typography::draw(row.text, row.area.x + 48.0f, row.area.y + 10.0f, 15.0f, theme.text);
+                Icons::draw(Icon::Close, Vector2{row.remove.x + 14.0f, row.remove.y + 14.0f}, 14.0f, theme.text_muted);
+            }
+        }
         grid_.draw(scroll_);
         if (grid_.empty()) {
             Typography::draw_centered("Nothing to explore yet", Rectangle{c.x, scroll_.content_top() + 40.0f, c.width, 20.0f},

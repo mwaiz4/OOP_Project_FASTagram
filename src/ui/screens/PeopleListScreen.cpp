@@ -1,4 +1,5 @@
 #include "ui/screens/PeopleListScreen.h"
+#include "core/Array.h"
 
 #include "core/Theme.h"
 #include "models/Account.h"
@@ -31,8 +32,8 @@ std::string PeopleListScreen::title() const {
     return "People";
 }
 
-std::vector<Account*> PeopleListScreen::people() const {
-    std::vector<Account*> result;
+Array<Account*> PeopleListScreen::people() const {
+    Array<Account*> result;
     if (mode_ == PeopleMode::Members) {
         if (const Group* group = ctx_.groups.find(id_)) {
             for (int member : group->member_ids()) {
@@ -45,7 +46,7 @@ std::vector<Account*> PeopleListScreen::people() const {
         result = mode_ == PeopleMode::Followers ? ctx_.users.followers_of(id_) : ctx_.users.following_of(id_);
     }
     // Blocked people vanish from every list (R4).
-    std::vector<Account*> visible;
+    Array<Account*> visible;
     for (Account* account : result) {
         if (!ctx_.users.are_hidden(ctx_.my_id(), account->id()) || account->id() == ctx_.my_id()) {
             visible.push_back(account);
@@ -88,11 +89,10 @@ void PeopleListScreen::update(float seconds) {
     scroll_.update(seconds);
     scroll_.begin_input();
     rows_.clear();
-    const std::string query = SearchEngine::normalise(filter_.text());
+    const SearchTerm term(filter_.text());
     float y = scroll_.content_top();
     for (Account* account : people()) {
-        if (!query.empty() && SearchEngine::match_score(query, account->username()) == 0 &&
-            SearchEngine::match_score(query, account->display_name()) == 0) {
+        if (!term.empty() && !SearchEngine::match_person(term, *account).found()) {
             continue;
         }
         Row row{account, Rectangle{c.x, y, c.width, 60.0f}, {}, "", "", {}};

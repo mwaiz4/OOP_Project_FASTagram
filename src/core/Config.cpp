@@ -35,6 +35,7 @@ std::ostream& operator<<(std::ostream& out, const Config& config) {
     out << "window_width=" << config.window_width << '\n';
     out << "window_height=" << config.window_height << '\n';
     out << "usage_limit_minutes=" << config.usage_limit_minutes << '\n';
+    out << "desktop_notifications=" << (config.desktop_notifications ? "on" : "off") << '\n';
     for (const auto& entry : config.next_ids) {
         out << "next_id." << entry.first << '=' << entry.second << '\n';
     }
@@ -68,6 +69,11 @@ std::istream& operator>>(std::istream& in, Config& config) {
             config.window_height = parse_int(key, value);
         } else if (key == "usage_limit_minutes") {
             config.usage_limit_minutes = parse_int(key, value);
+        } else if (key == "desktop_notifications") {
+            if (value != "on" && value != "off") {
+                throw FileError("config.txt: desktop_notifications must be on or off");
+            }
+            config.desktop_notifications = value == "on";
         } else if (key.rfind("next_id.", 0) == 0) {
             const int id = parse_int(key, value);
             if (id < 1) {

@@ -1,12 +1,16 @@
 #include "ui/Typography.h"
 
 #include <cmath>
-#include <vector>
+#include "core/Array.h"
 
 Font Typography::regular_{};
 Font Typography::bold_{};
+Font Typography::italic_{};
+Font Typography::bold_italic_{};
 bool Typography::regular_loaded_ = false;
 bool Typography::bold_loaded_ = false;
+bool Typography::italic_loaded_ = false;
+bool Typography::bold_italic_loaded_ = false;
 
 namespace {
 
@@ -15,11 +19,11 @@ bool try_load(const char* path, Font& font) {
         return false;
     }
     // Printable ASCII plus the few typographic marks the interface uses.
-    std::vector<int> codepoints;
+    Array<int> codepoints;
     for (int c = 32; c < 127; ++c) {
         codepoints.push_back(c);
     }
-    for (int c : {0x00B7, 0x2026, 0x2014, 0x2019, 0x00E9}) {  // · … — ’ é
+    for (int c : {0x00B7, 0x2026, 0x2014, 0x2019, 0x00E9, 0x00A9}) {  // · … — ’ é ©
         codepoints.push_back(c);
     }
     font = LoadFontEx(path, 64, codepoints.data(), static_cast<int>(codepoints.size()));
@@ -41,6 +45,13 @@ void Typography::load() {
                    try_load("C:/Windows/Fonts/seguisb.ttf", bold_) ||
                    try_load("C:/Windows/Fonts/segoeuib.ttf", bold_) ||
                    try_load("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", bold_);
+    italic_loaded_ = try_load("resources/fonts/ui_italic.ttf", italic_) ||
+                     try_load("C:/Windows/Fonts/segoeuii.ttf", italic_) ||
+                     try_load("/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf", italic_);
+    bold_italic_loaded_ = try_load("resources/fonts/ui_bold_italic.ttf", bold_italic_) ||
+                          try_load("C:/Windows/Fonts/seguisbi.ttf", bold_italic_) ||
+                          try_load("C:/Windows/Fonts/segoeuiz.ttf", bold_italic_) ||
+                          try_load("/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf", bold_italic_);
 }
 
 void Typography::unload() {
@@ -52,9 +63,23 @@ void Typography::unload() {
         UnloadFont(bold_);
         bold_loaded_ = false;
     }
+    if (italic_loaded_) {
+        UnloadFont(italic_);
+        italic_loaded_ = false;
+    }
+    if (bold_italic_loaded_) {
+        UnloadFont(bold_italic_);
+        bold_italic_loaded_ = false;
+    }
 }
 
-const Font& Typography::font(bool bold) {
+const Font& Typography::font(bool bold, bool italic) {
+    if (italic && bold && bold_italic_loaded_) {
+        return bold_italic_;
+    }
+    if (italic && !bold && italic_loaded_) {
+        return italic_;
+    }
     if (bold && bold_loaded_) {
         return bold_;
     }
@@ -71,11 +96,12 @@ float Typography::spacing(float size, bool bold) {
     return custom ? 0.0f : size / 10.0f;
 }
 
-void Typography::draw(const std::string& text, float x, float y, float size, Color color, bool bold) {
-    const Font& f = font(bold);
+void Typography::draw(const std::string& text, float x, float y, float size, Color color, bool bold,
+                      bool italic) {
+    const Font& f = font(bold, italic);
     DrawTextEx(f, text.c_str(), Vector2{std::round(x), std::round(y)}, size, spacing(size, bold), color);
     // Without a bold font, fake it with a second pass one pixel to the right.
-    if (bold && !bold_loaded_) {
+    if (bold && !bold_loaded_ && !(italic && bold_italic_loaded_)) {
         DrawTextEx(f, text.c_str(), Vector2{std::round(x) + 1.0f, std::round(y)}, size,
                    spacing(size, bold), color);
     }
@@ -88,16 +114,16 @@ void Typography::draw_centered(const std::string& text, Rectangle area, float si
          color, bold);
 }
 
-float Typography::measure(const std::string& text, float size, bool bold) {
-    return MeasureTextEx(font(bold), text.c_str(), size, spacing(size, bold)).x;
+float Typography::measure(const std::string& text, float size, bool bold, bool italic) {
+    return MeasureTextEx(font(bold, italic), text.c_str(), size, spacing(size, bold)).x;
 }
 
 float Typography::line_height(float size) {
     return std::round(size * 1.3f);
 }
 
-std::vector<std::string> Typography::wrap(const std::string& text, float size, float width, bool bold) {
-    std::vector<std::string> lines;
+Array<std::string> Typography::wrap(const std::string& text, float size, float width, bool bold) {
+    Array<std::string> lines;
     std::string paragraph;
     std::size_t start = 0;
     while (start <= text.size()) {

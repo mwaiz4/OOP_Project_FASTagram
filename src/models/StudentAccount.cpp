@@ -14,6 +14,8 @@ StudentAccount::StudentAccount(const std::string& username, const std::string& d
 }
 
 const RollNumber& StudentAccount::roll_number() const { return roll_number_; }
+bool StudentAccount::has_roll_number(const RollNumber& roll) const { return roll_number_ == roll; }
+std::string StudentAccount::roll_number_text() const { return roll_number_.str(); }
 AccountType StudentAccount::type() const { return AccountType::Student; }
 std::string StudentAccount::badge() const { return "Student"; }
 std::string StudentAccount::subtitle() const { return roll_number_.str(); }

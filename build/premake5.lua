@@ -227,6 +227,11 @@ if (downloadRaylib) then
         filter "system:windows"
             defines{"_WIN32"}
             links {"winmm", "gdi32", "opengl32"}
+            -- FASTagram bonus features: secure random and data-key protection (B6, B7),
+            -- sockets (B2) and tray notifications (B9).
+            links {"bcrypt", "crypt32", "ws2_32", "shell32"}
+            -- Camera and video posts (Media Foundation) and the Open dialog.
+            links {"mfplat", "mfreadwrite", "mf", "mfuuid", "ole32", "comdlg32"}
             libdirs {"../bin/%{cfg.buildcfg}"}
 
         filter "system:linux"
@@ -247,6 +252,8 @@ if (downloadRaylib) then
         kind "StaticLib"
     
         platform_defines()
+        -- FASTagram's photos are JPEGs; raylib leaves JPEG loading off by default.
+        defines {"SUPPORT_FILEFORMAT_JPG=1", "SUPPORT_FILEFORMAT_BMP=1"}
 
         location "../"
 

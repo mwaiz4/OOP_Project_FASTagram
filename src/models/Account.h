@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/PasswordHash.h"
 #include "core/Serializable.h"
 #include "core/Time.h"
 
@@ -7,7 +8,9 @@
 #include <cstdint>
 #include <iosfwd>
 #include <string>
-#include <vector>
+#include "core/Array.h"
+
+class RollNumber;
 
 // The type tag written in front of each account in users.dat.
 enum class AccountType : std::uint8_t {
@@ -15,7 +18,8 @@ enum class AccountType : std::uint8_t {
     Faculty = 2,
     Society = 3,
     Admin = 4,
-    Bot = 5
+    Bot = 5,
+    Remote = 6
 };
 
 // The root of the project (section 6.1). Every rule about an account lives
@@ -63,6 +67,11 @@ public:
     void set_private(bool is_private);
 
     bool check_password(const std::string& password) const;
+    // True for a hash saved before B6 (FNV-1a); it is replaced by a strong
+    // one the next time the right password is given.
+    bool password_needs_upgrade() const;
+    // Re-hashes with PBKDF2 when the password is right. Returns true if done.
+    bool upgrade_password(const std::string& password);
     void change_password(const std::string& old_password, const std::string& new_password);
 
     static std::string normalise_username(const std::string& username);
@@ -71,11 +80,11 @@ public:
     static void validate_password(const std::string& password);
 
     // ----- Social graph (R2, R4) -----
-    const std::vector<int>& followers() const;
-    const std::vector<int>& following() const;
-    const std::vector<int>& blocked() const;
-    const std::vector<int>& muted() const;
-    const std::vector<int>& restricted() const;
+    const Array<int>& followers() const;
+    const Array<int>& following() const;
+    const Array<int>& blocked() const;
+    const Array<int>& muted() const;
+    const Array<int>& restricted() const;
     int follower_count() const;
     int following_count() const;
     bool is_following(int account_id) const;
@@ -114,6 +123,23 @@ public:
     virtual bool can_delete_post(int author_id) const;
     virtual bool can_delete_comment(int comment_author_id, int post_author_id) const;
     virtual bool is_bot() const;
+    // A person on another computer (B2): their messages travel over the network.
+    virtual bool is_remote() const;
+    // False for accounts nobody may sign in as here (a remote person).
+    virtual bool can_sign_in() const;
+    // May read and act on the report queue (I5). Only an Admin.
+    virtual bool can_review_reports() const;
+    // True for accounts that own a society page with members (X5). A name
+    // click asks this instead of checking the account's type.
+    virtual bool has_society_page() const;
+    // The text shown under the name on the account's own page: the bio by
+    // default, a society's description for a society.
+    virtual std::string page_description() const;
+    // True when this account carries that roll number (X1, Q1). Only a
+    // student has one, so search asks every account instead of casting.
+    virtual bool has_roll_number(const RollNumber& roll) const;
+    // The roll number as text for users_index.txt; "-" for non-students.
+    virtual std::string roll_number_text() const;
 
     // The manager writes the type tag; the account writes the rest. Follow
     // lists are not written here: they live in follows.dat.
@@ -121,12 +147,11 @@ public:
     void read(std::istream& in) override;
 
 private:
-    static std::string hash_password(const std::string& username, const std::string& password);
 
     int id_;
     std::string username_;
     std::string display_name_;
-    std::string password_hash_;
+    PasswordHash password_;  // salted PBKDF2-SHA256, never the password (B6)
     std::string bio_;
     std::string avatar_;
     bool private_;
@@ -135,11 +160,11 @@ private:
     int best_streak_;
     long long last_post_day_;
 
-    std::vector<int> followers_;
-    std::vector<int> following_;
-    std::vector<int> blocked_;
-    std::vector<int> muted_;
-    std::vector<int> restricted_;
+    Array<int> followers_;
+    Array<int> following_;
+    Array<int> blocked_;
+    Array<int> muted_;
+    Array<int> restricted_;
 
     static int next_id_;
 };

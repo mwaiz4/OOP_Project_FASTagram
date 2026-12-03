@@ -1,4 +1,5 @@
 #include "ui/views/PostGrid.h"
+#include "core/Array.h"
 
 #include "core/Theme.h"
 #include "models/Post.h"
@@ -16,8 +17,8 @@ PostGrid::~PostGrid() {
     }
 }
 
-void PostGrid::set_posts(const std::vector<Post*>& posts) {
-    std::vector<int> ids;
+void PostGrid::set_posts(const Array<Post*>& posts) {
+    Array<int> ids;
     for (const Post* post : posts) {
         ids.push_back(post->id());
     }

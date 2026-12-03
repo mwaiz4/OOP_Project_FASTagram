@@ -1,11 +1,14 @@
 #pragma once
 
+#include "core/Array.h"
 #include "core/EventListener.h"
+#include "core/Match.h"
+#include "core/SearchTerm.h"
+#include "models/RecentSearches.h"
 
 #include <map>
 #include <string>
 #include <utility>
-#include <vector>
 
 class Account;
 class FileManager;
@@ -22,27 +25,32 @@ public:
 
     // People matching the query, best match first (exact, then starts
     // with, then contains; ties alphabetical by username).
-    std::vector<Account*> find_people(const std::string& query, int viewer_id) const;
-    std::vector<Post*> find_posts(const std::string& query, int viewer_id) const;
-    std::vector<std::string> find_tags(const std::string& query) const;
-    std::vector<Post*> posts_with_tag(const std::string& tag, int viewer_id) const;
-    std::vector<std::pair<std::string, int>> top_tags(std::size_t count) const;
+    Array<Account*> find_people(const std::string& query, int viewer_id) const;
+    Array<Post*> find_posts(const std::string& query, int viewer_id) const;
+    Array<std::string> find_tags(const std::string& query) const;
+    Array<Post*> posts_with_tag(const std::string& tag, int viewer_id) const;
+    Array<std::pair<std::string, int>> top_tags(std::size_t count) const;
 
-    // What the user typed, normalised once: trimmed, lower case, no leading
-    // @ or #. Every search box goes through this, so screens never write
-    // their own matching rules (Q1).
-    static std::string normalise(const std::string& text);
-    // How well a field matches a normalised query:
-    // 3 = exact, 2 = starts with, 1 = contains, 0 = no match.
-    static int match_score(const std::string& query, const std::string& field);
+    // How well a person matches: the better of username and display name,
+    // or Exact when the term is their roll number. Every people search box
+    // (Explore, chats, followers lists) uses this one rule (Q1).
+    static Match match_person(const SearchTerm& term, const Account& account);
+
+    // ----- Recent searches (Q3) -----
+    // Remembers a finished search for that person; the history bounds itself.
+    void remember(int account_id, const std::string& typed);
+    // That person's history, newest first (empty when they have none).
+    const RecentSearches& recent(int account_id) const;
+    void forget_recent(int account_id, std::size_t index);
+    void clear_recent(int account_id);
 
     void rebuild_tags();
     void on_event(const AppEvent& event) override;
 
     bool is_changed() const;
     void save(const FileManager& files);
-    // Reads tags.txt; rebuilds the index instead when it is missing or damaged.
-    // Returns false when it had to rebuild.
+    // Reads tags.txt and recent_searches.txt; rebuilds the tag index instead
+    // when tags.txt is missing or damaged. Returns false when it had to rebuild.
     bool load(const FileManager& files);
 
 private:
@@ -51,6 +59,7 @@ private:
 
     UserManager& users_;
     PostManager& posts_;
-    std::map<std::string, std::vector<int>> tags_;  // tag -> post Ids
+    std::map<std::string, Array<int>> tags_;  // tag -> post Ids
+    std::map<int, RecentSearches> recent_;     // account Id -> history
     bool changed_;
 };

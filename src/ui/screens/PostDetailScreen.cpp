@@ -1,4 +1,5 @@
 #include "ui/screens/PostDetailScreen.h"
+#include "core/Array.h"
 
 #include "core/Theme.h"
 #include "models/Account.h"
@@ -44,7 +45,7 @@ void PostDetailScreen::send() {
     }
 }
 
-void PostDetailScreen::add_rows(const std::vector<Comment*>& comments, int depth, float& y, float width,
+void PostDetailScreen::add_rows(const Array<Comment*>& comments, int depth, float& y, float width,
                                 float seconds) {
     const Account* me = ctx_.me();
     for (Comment* comment : comments) {
@@ -62,12 +63,7 @@ void PostDetailScreen::add_rows(const std::vector<Comment*>& comments, int depth
         text.set_position(left + text_x, y + 30.0f);
         text.update(seconds);
         if (text.link_clicked()) {
-            const TextParser::Token& token = text.clicked_link();
-            if (token.kind == TextParser::Token::Kind::Hashtag) {
-                screens_.open_tag(token.value);
-            } else {
-                screens_.open_profile_by_username(token.value);
-            }
+            screens_.follow_link(text.clicked_link());
         }
 
         const Account* author = ctx_.users.find(comment->author_id());

@@ -1,4 +1,5 @@
 #include "ui/screens/ProfileScreen.h"
+#include "core/Array.h"
 
 #include "core/EventBus.h"
 #include "core/Theme.h"
@@ -22,7 +23,7 @@ ProfileScreen::ProfileScreen(AppContext& ctx, ScreenManager& screens, int accoun
       primary_("Follow"), secondary_("Message", Button::Style::Outline),
       society_("Open society page", Button::Style::Outline), gear_(Icon::Gear, "Settings"), menu_(Icon::Dots, "More"),
       followers_rect_{0, 0, 0, 0}, following_rect_{0, 0, 0, 0}, header_height_(0.0f), grid_top_(0.0f),
-      can_see_(false) {
+      can_see_(false), show_saved_(false), posts_tab_{0, 0, 0, 0}, saved_tab_{0, 0, 0, 0} {
     primary_.set_font_size(15.0f);
     secondary_.set_font_size(15.0f);
     society_.set_font_size(15.0f);
@@ -69,7 +70,7 @@ void ProfileScreen::open_menu() {
     AppContext* ctx = &ctx_;
     ScreenManager* screens = &screens_;
     const int my_id = me->id();
-    std::vector<std::pair<std::string, std::function<void()>>> options;
+    Array<std::pair<std::string, std::function<void()>>> options;
     if (me->has_blocked(other)) {
         options.emplace_back("Unblock", [=]() { screens->attempt([&]() { ctx->users.unblock(my_id, other); }); });
     } else {
@@ -150,7 +151,14 @@ void ProfileScreen::update(float seconds) {
     }
     const bool own = account->id() == me->id();
     can_see_ = account->content_visible_to(me);  // the one visibility rule
-    grid_.set_posts(can_see_ ? ctx_.posts.posts_by(account->id(), me->id()) : std::vector<Post*>());
+    if (!own) {
+        show_saved_ = false;  // only your own collection has a tab
+    }
+    if (show_saved_) {
+        grid_.set_posts(ctx_.posts.saved_posts(me->id()));
+    } else {
+        grid_.set_posts(can_see_ ? ctx_.posts.posts_by(account->id(), me->id()) : Array<Post*>());
+    }
 
     // Button labels follow the relationship.
     if (own) {
@@ -175,7 +183,7 @@ void ProfileScreen::update(float seconds) {
         secondary_.set_label("Message");
     }
     secondary_.set_visible(!me->has_blocked(account->id()) && !account->has_blocked(me->id()));
-    society_.set_visible(account->type() == AccountType::Society);
+    society_.set_visible(account->has_society_page());
 
     const Rectangle c = content();
     scroll_.set_bounds(c);
@@ -218,6 +226,18 @@ void ProfileScreen::update(float seconds) {
         y += 48.0f;
     }
     y += 96.0f;  // badges
+    if (own) {
+        // Posts | Saved tabs (P8).
+        const float tab_width = c.width / 2.0f;
+        posts_tab_ = Rectangle{c.x, y, tab_width, 40.0f};
+        saved_tab_ = Rectangle{c.x + tab_width, y, tab_width, 40.0f};
+        for (const Rectangle& r : {posts_tab_, saved_tab_}) {
+            if (Input::hover(r)) Input::request_cursor(MOUSE_CURSOR_POINTING_HAND);
+        }
+        if (Input::clicked(posts_tab_)) show_saved_ = false;
+        if (Input::clicked(saved_tab_)) show_saved_ = true;
+        y += 44.0f;
+    }
     header_height_ = y - top;
     grid_top_ = y + 8.0f;
     const float grid_height = grid_.update(c.x, grid_top_, c.width, scroll_);
@@ -296,7 +316,31 @@ void ProfileScreen::draw() const {
     }
 
     Paint::divider(c.x, c.x + c.width, grid_top_ - 4.0f);
-    if (account->is_hidden_from(me)) {
+    if (account->id() == me->id()) {
+        const Rectangle tabs[] = {posts_tab_, saved_tab_};
+        const char* names[] = {"Posts", "Saved"};
+        for (int i = 0; i < 2; ++i) {
+            const bool selected = (i == 1) == show_saved_;
+            Icons::draw(i == 0 ? Icon::Photo : Icon::Bookmark,
+                        Vector2{tabs[i].x + tabs[i].width / 2.0f - 30.0f, tabs[i].y + 20.0f}, 18.0f,
+                        selected ? theme.text : theme.text_muted, selected && i == 1);
+            Typography::draw(names[i], tabs[i].x + tabs[i].width / 2.0f - 14.0f, tabs[i].y + 11.0f, 15.0f,
+                             selected ? theme.text : theme.text_muted, true);
+            if (selected) {
+                DrawRectangleRec(Rectangle{tabs[i].x + 24.0f, tabs[i].y + 38.0f, tabs[i].width - 48.0f, 2.0f}, theme.text);
+            }
+        }
+    }
+    if (show_saved_) {
+        if (grid_.empty()) {
+            Typography::draw_centered("Nothing saved yet", Rectangle{c.x, grid_top_ + 40.0f, c.width, 20.0f}, 16.0f,
+                                      theme.text, true);
+            Typography::draw_centered("Tap the bookmark on any post to keep it here.",
+                                      Rectangle{c.x, grid_top_ + 66.0f, c.width, 18.0f}, 14.0f, theme.text_muted);
+        } else {
+            grid_.draw(scroll_);
+        }
+    } else if (account->is_hidden_from(me)) {
         Typography::draw_centered(me->has_blocked(account->id()) ? "You blocked this account" : "This account is not available",
                                   Rectangle{c.x, grid_top_ + 40.0f, c.width, 20.0f}, 16.0f, theme.text_muted, true);
     } else if (!can_see_) {

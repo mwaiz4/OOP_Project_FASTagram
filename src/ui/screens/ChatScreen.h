@@ -8,7 +8,7 @@
 
 #include <memory>
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
 class Chat;
 class MessageBubble;
@@ -35,8 +35,8 @@ private:
 
     int chat_id_;
     Chat* chat_;
-    std::vector<std::unique_ptr<MessageBubble>> bubbles_;
-    std::vector<Rectangle> rows_;
+    Array<std::unique_ptr<MessageBubble>> bubbles_;
+    Array<Rectangle> rows_;
     std::size_t built_count_;
     int built_revision_;
     ScrollView scroll_;
@@ -45,8 +45,8 @@ private:
     IconButton photo_;
     Avatar avatar_;
     bool picker_open_;
-    std::vector<std::string> art_;
-    std::vector<Rectangle> picker_rects_;
+    Array<std::string> art_;
+    Array<Rectangle> picker_rects_;
     float status_y_;
     int counter_;
 };

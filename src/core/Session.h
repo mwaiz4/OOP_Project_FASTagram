@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstddef>
-#include <vector>
+#include "core/Array.h"
 
 // Answers "who is signed in?" for the whole program (A2) without a global
 // variable: Application owns one Session and hands out references to it.
@@ -13,7 +13,7 @@ public:
 
     bool is_logged_in() const;
     int current_id() const;
-    const std::vector<int>& open_accounts() const;
+    const Array<int>& open_accounts() const;
     bool is_open(int account_id) const;
 
     // Signs in and makes the account current. The oldest open account is
@@ -31,5 +31,5 @@ public:
 
 private:
     int current_id_ = 0;
-    std::vector<int> open_;
+    Array<int> open_;
 };

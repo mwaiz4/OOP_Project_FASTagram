@@ -4,7 +4,7 @@
 #include "ui/widgets/Button.h"
 #include "ui/widgets/ScrollView.h"
 
-#include <vector>
+#include "core/Array.h"
 
 class Notification;
 
@@ -27,5 +27,5 @@ private:
     Button mark_all_;
     Button clear_;
     ScrollView scroll_;
-    std::vector<Row> rows_;
+    Array<Row> rows_;
 };

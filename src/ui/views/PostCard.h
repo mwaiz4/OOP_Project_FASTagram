@@ -66,6 +66,7 @@ private:
     IconButton like_button_;
     IconButton comment_button_;
     IconButton menu_button_;
+    IconButton save_button_;  // the bookmark (P8)
     Rectangle name_rect_;
     float last_width_;
     bool in_detail_;

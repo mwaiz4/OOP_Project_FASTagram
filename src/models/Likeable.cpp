@@ -1,4 +1,5 @@
 #include "models/Likeable.h"
+#include "core/Array.h"
 
 #include "core/BinaryIO.h"
 
@@ -36,7 +37,7 @@ int Likeable::like_count() const {
     return static_cast<int>(liker_ids_.size());
 }
 
-const std::vector<int>& Likeable::liker_ids() const {
+const Array<int>& Likeable::liker_ids() const {
     return liker_ids_;
 }
 
@@ -52,7 +53,7 @@ void Likeable::read_likes(std::istream& in) {
     if (count > 1000000) {
         throw std::runtime_error("Like count is too large");
     }
-    std::vector<int> ids;
+    Array<int> ids;
     ids.reserve(count);
     for (std::uint32_t i = 0; i < count; ++i) {
         const int user_id = BinaryIO::read_i32(in);

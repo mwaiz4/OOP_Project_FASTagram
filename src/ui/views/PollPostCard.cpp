@@ -1,5 +1,6 @@
 #include "ui/views/PollPostCard.h"
 
+#include "core/TextParser.h"
 #include "core/Theme.h"
 #include "models/PollPost.h"
 #include "services/AppContext.h"
@@ -15,7 +16,7 @@ PollPostCard::PollPostCard(AppContext& ctx, ScreenManager& screens, PollPost& po
 bool PollPostCard::shows_caption() const { return false; }
 
 float PollPostCard::question_height(float width) const {
-    return Typography::wrapped_height(poll_.caption(), width - 32.0f, 18.0f, true);
+    return Typography::wrapped_height(TextParser::plain(poll_.caption()), width - 32.0f, 18.0f, true);
 }
 
 float PollPostCard::body_height(float width) const {
@@ -47,7 +48,7 @@ void PollPostCard::update_body(Rectangle body, float) {
 
 void PollPostCard::draw_body(Rectangle body) const {
     const Theme& theme = Theme::get();
-    Typography::draw_wrapped(poll_.caption(), body.x + 16.0f, body.y + 4.0f, body.width - 32.0f, 18.0f,
+    Typography::draw_wrapped(TextParser::plain(poll_.caption()), body.x + 16.0f, body.y + 4.0f, body.width - 32.0f, 18.0f,
                              theme.text, true);
     const int mine = poll_.voted_option(ctx_.my_id());
     const bool show_results = mine >= 0;

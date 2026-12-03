@@ -11,6 +11,8 @@ public:
                    const std::string& password, const RollNumber& roll_number);
 
     const RollNumber& roll_number() const;
+    bool has_roll_number(const RollNumber& roll) const override;  // RollNumber's ==
+    std::string roll_number_text() const override;
 
     AccountType type() const override;
     std::string badge() const override;

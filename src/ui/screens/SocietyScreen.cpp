@@ -2,7 +2,7 @@
 
 #include "core/Theme.h"
 #include "models/Group.h"
-#include "models/SocietyAccount.h"
+#include "models/Account.h"
 #include "services/AppContext.h"
 #include "services/GroupManager.h"
 #include "services/PostManager.h"
@@ -20,9 +20,9 @@ SocietyScreen::SocietyScreen(AppContext& ctx, ScreenManager& screens, int accoun
 std::string SocietyScreen::title() const { return "Society"; }
 
 void SocietyScreen::update(float seconds) {
-    const auto* society = dynamic_cast<const SocietyAccount*>(ctx_.users.find(account_id_));
+    const Account* society = ctx_.users.find(account_id_);
     Group* group = nullptr;
-    if (society != nullptr) {
+    if (society != nullptr && society->has_society_page()) {
         screens_.attempt([&]() { group = ctx_.groups.ensure_society_group(account_id_); });
     }
     if (society == nullptr || group == nullptr) {
@@ -35,8 +35,8 @@ void SocietyScreen::update(float seconds) {
     scroll_.begin_input();
     const float top = scroll_.content_top();
     float y = top + 168.0f;
-    if (!society->description().empty()) {
-        y += Typography::wrapped_height(society->description(), c.width - 64.0f, 15.0f) + 8.0f;
+    if (!society->page_description().empty()) {
+        y += Typography::wrapped_height(society->page_description(), c.width - 64.0f, 15.0f) + 8.0f;
     }
     const bool member = group->is_member(ctx_.my_id());
     const bool self = account_id_ == ctx_.my_id();
@@ -84,7 +84,7 @@ void SocietyScreen::update(float seconds) {
 }
 
 void SocietyScreen::draw() const {
-    const auto* society = dynamic_cast<const SocietyAccount*>(ctx_.users.find(account_id_));
+    const Account* society = ctx_.users.find(account_id_);
     const Group* group = ctx_.groups.society_group(account_id_);
     if (society == nullptr || group == nullptr) return;
     const Theme& theme = Theme::get();
@@ -95,8 +95,8 @@ void SocietyScreen::draw() const {
     Typography::draw_centered(society->display_name(), Rectangle{c.x, top + 108.0f, c.width, 24.0f}, 21.0f, theme.text, true);
     Typography::draw_centered("Society account  ·  " + std::to_string(group->member_count()) + " members",
                               Rectangle{c.x, top + 136.0f, c.width, 18.0f}, 14.0f, theme.text_muted);
-    if (!society->description().empty()) {
-        const auto lines = Typography::wrap(society->description(), 15.0f, c.width - 64.0f);
+    if (!society->page_description().empty()) {
+        const auto lines = Typography::wrap(society->page_description(), 15.0f, c.width - 64.0f);
         float y = top + 164.0f;
         for (const std::string& line : lines) {
             Typography::draw_centered(line, Rectangle{c.x, y, c.width, 18.0f}, 15.0f, theme.text);

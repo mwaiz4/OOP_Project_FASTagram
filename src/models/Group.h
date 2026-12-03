@@ -5,7 +5,7 @@
 
 #include <cstdint>
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
 enum class GroupKind : std::uint8_t { Society = 1, Study = 2 };
 
@@ -43,9 +43,9 @@ public:
     GroupRole role_of(int user_id) const;
     bool is_member(int user_id) const;
     int member_count() const;
-    std::vector<int> member_ids() const;
-    std::vector<int> ids_with_role(GroupRole::Kind kind) const;
-    const std::vector<Member>& members() const;
+    Array<int> member_ids() const;
+    Array<int> ids_with_role(GroupRole::Kind kind) const;
+    const Array<Member>& members() const;
 
     // Societies are open: anyone may join or leave.
     void join(int user_id);
@@ -68,6 +68,6 @@ private:
     std::string description_;
     int owner_id_;
     int account_id_;
-    std::vector<Member> members_;
+    Array<Member> members_;
     static int next_id_;
 };

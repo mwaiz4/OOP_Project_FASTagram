@@ -1,4 +1,5 @@
 #include "models/PhotoPost.h"
+#include "core/Array.h"
 
 #include "core/BinaryIO.h"
 #include "core/ValidationError.h"
@@ -19,7 +20,7 @@ PhotoPost::PhotoPost(int author_id, const Time& created, const std::string& capt
 const std::string& PhotoPost::image() const { return image_; }
 PostType PhotoPost::type() const { return PostType::Photo; }
 std::string PhotoPost::kind_label() const { return "Photo"; }
-std::vector<std::string> PhotoPost::image_names() const { return {image_}; }
+Array<std::string> PhotoPost::image_names() const { return {image_}; }
 
 void PhotoPost::write(std::ostream& out) const {
     Post::write(out);

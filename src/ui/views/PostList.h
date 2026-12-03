@@ -2,7 +2,7 @@
 
 #include "raylib.h"
 
-#include <vector>
+#include "core/Array.h"
 
 class Post;
 class PostCard;
@@ -22,7 +22,7 @@ public:
     PostList(const PostList&) = delete;
     PostList& operator=(const PostList&) = delete;
 
-    void set_posts(const std::vector<Post*>& posts);
+    void set_posts(const Array<Post*>& posts);
     void clear();
     bool empty() const;
     std::size_t size() const;
@@ -36,8 +36,8 @@ public:
 private:
     AppContext& ctx_;
     ScreenManager& screens_;
-    std::vector<PostCard*> cards_;  // owned
-    std::vector<Post*> posts_;      // not owned; what the cards were built from
-    std::vector<int> ids_;          // compared too: a freed address can be reused
-    std::vector<Rectangle> rects_;
+    Array<PostCard*> cards_;  // owned
+    Array<Post*> posts_;      // not owned; what the cards were built from
+    Array<int> ids_;          // compared too: a freed address can be reused
+    Array<Rectangle> rects_;
 };

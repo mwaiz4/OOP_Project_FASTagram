@@ -62,10 +62,7 @@ void Paint::badge_count(Vector2 center, int count) {
 }
 
 void Paint::placeholder(Rectangle area) {
-    const Theme& theme = Theme::get();
-    DrawRectangleRec(area, theme.surface_alt);
-    DrawLineEx(Vector2{area.x, area.y}, Vector2{area.x + area.width, area.y + area.height}, 1.0f, theme.border);
-    DrawLineEx(Vector2{area.x + area.width, area.y}, Vector2{area.x, area.y + area.height}, 1.0f, theme.border);
+    DrawRectangleRec(area, BLACK);  // a missing picture is a plain black square
 }
 
 void Paint::picture(ImageStore& images, const std::string& name, Rectangle area, float) {

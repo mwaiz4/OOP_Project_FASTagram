@@ -2,7 +2,7 @@
 
 #include "raylib.h"
 
-#include <vector>
+#include "core/Array.h"
 
 class Post;
 class PostCard;
@@ -21,7 +21,7 @@ public:
     PostGrid(const PostGrid&) = delete;
     PostGrid& operator=(const PostGrid&) = delete;
 
-    void set_posts(const std::vector<Post*>& posts);
+    void set_posts(const Array<Post*>& posts);
     bool empty() const;
 
     // Returns the height used. A clicked tile opens its post.
@@ -31,9 +31,9 @@ public:
 private:
     AppContext& ctx_;
     ScreenManager& screens_;
-    std::vector<PostCard*> cards_;  // owned
-    std::vector<Post*> posts_;
-    std::vector<int> ids_;          // compared too: a freed address can be reused
-    std::vector<Rectangle> tiles_;
+    Array<PostCard*> cards_;  // owned
+    Array<Post*> posts_;
+    Array<int> ids_;          // compared too: a freed address can be reused
+    Array<Rectangle> tiles_;
     int hovered_;
 };

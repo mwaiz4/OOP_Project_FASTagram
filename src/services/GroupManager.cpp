@@ -1,4 +1,5 @@
 #include "services/GroupManager.h"
+#include "core/Array.h"
 
 #include "core/BinaryIO.h"
 #include "core/EventBus.h"
@@ -58,7 +59,7 @@ Group* GroupManager::ensure_society_group(int society_account_id) {
         return existing;
     }
     const Account* society = users_.find(society_account_id);
-    if (society == nullptr || society->type() != AccountType::Society) {
+    if (society == nullptr || !society->has_society_page()) {
         throw ValidationError("That is not a society account");
     }
     auto* group = new Group(GroupKind::Society, society->display_name(), "", society_account_id,
@@ -68,8 +69,8 @@ Group* GroupManager::ensure_society_group(int society_account_id) {
     return group;
 }
 
-std::vector<Group*> GroupManager::societies() const {
-    std::vector<Group*> result;
+Array<Group*> GroupManager::societies() const {
+    Array<Group*> result;
     for (Group* group : groups_) {
         if (group->kind() == GroupKind::Society) {
             result.push_back(group);
@@ -78,8 +79,8 @@ std::vector<Group*> GroupManager::societies() const {
     return result;
 }
 
-std::vector<Group*> GroupManager::study_groups_for(int account_id) const {
-    std::vector<Group*> result;
+Array<Group*> GroupManager::study_groups_for(int account_id) const {
+    Array<Group*> result;
     for (Group* group : groups_) {
         if (group->kind() == GroupKind::Study && group->is_member(account_id)) {
             result.push_back(group);
@@ -166,11 +167,11 @@ void GroupManager::erase_group(Group* group) {
 void GroupManager::on_event(const AppEvent& event) {
     if (event.type == EventType::AccountCreated) {
         const Account* account = users_.find(event.actor_id);
-        if (account != nullptr && account->type() == AccountType::Society) {
+        if (account != nullptr && account->has_society_page()) {
             ensure_society_group(account->id());
         }
     } else if (event.type == EventType::AccountDeleted) {
-        std::vector<Group*> owned;
+        Array<Group*> owned;
         for (Group* group : groups_) {
             if (group->owner_id() == event.actor_id || group->account_id() == event.actor_id) {
                 owned.push_back(group);
@@ -204,7 +205,7 @@ void GroupManager::save(const FileManager& files) {
 }
 
 void GroupManager::load(const FileManager& files) {
-    std::vector<Group*> loaded;
+    Array<Group*> loaded;
     try {
         files.load_binary("groups.dat", [&loaded](std::istream& in) {
             const std::uint32_t count = BinaryIO::read_header(in);

@@ -4,7 +4,7 @@
 #include "models/GroupRole.h"
 
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
 class EventBus;
 class FileManager;
@@ -25,8 +25,8 @@ public:
     Group* find(int group_id) const;
     Group* society_group(int society_account_id) const;
     Group* ensure_society_group(int society_account_id);
-    std::vector<Group*> societies() const;
-    std::vector<Group*> study_groups_for(int account_id) const;
+    Array<Group*> societies() const;
+    Array<Group*> study_groups_for(int account_id) const;
 
     Group* create_study_group(int owner_id, const std::string& name, const std::string& description);
     void join(int group_id, int account_id);
@@ -51,7 +51,7 @@ private:
 
     UserManager& users_;
     EventBus& events_;
-    std::vector<Group*> groups_;  // owned
+    Array<Group*> groups_;  // owned
     bool changed_;
     int revision_;
 };

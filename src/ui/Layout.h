@@ -13,6 +13,7 @@ public:
 
     static void update();  // reads the window size once per frame
 
+    static Rectangle window();  // the whole window
     static Rectangle column();
     static Rectangle top_bar();
     static Rectangle bottom_bar();
@@ -22,6 +23,7 @@ public:
     static void toggle_overlay();
 
 private:
+    static Rectangle window_;
     static Rectangle column_;
     static bool overlay_;
 };

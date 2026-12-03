@@ -1,6 +1,8 @@
 #include "models/Chat.h"
+#include "core/Array.h"
 
 #include "core/BinaryIO.h"
+#include "core/TextParser.h"
 #include "core/ValidationError.h"
 #include "models/Message.h"
 
@@ -52,7 +54,7 @@ void Chat::add(Message* message) {
     messages_.push_back(message);
 }
 
-const std::vector<Message*>& Chat::messages() const { return messages_; }
+const Array<Message*>& Chat::messages() const { return messages_; }
 const Message* Chat::last() const { return messages_.empty() ? nullptr : messages_.back(); }
 
 int Chat::max_message_id() const {
@@ -69,7 +71,7 @@ std::string Chat::summary_for(int viewer_id) const {
         return "Say hello";
     }
     const std::string prefix = latest->sender_id() == viewer_id ? "You: " : "";
-    return prefix + latest->preview();
+    return prefix + TextParser::plain(latest->preview());  // marks of rich text removed (B8)
 }
 
 int Chat::unread_for(int viewer_id) const {
@@ -92,10 +94,22 @@ int Chat::mark_seen_by(int viewer_id) {
     return changed;
 }
 
-int Chat::mark_delivered_older_than(const Time& cutoff) {
+int Chat::user_a() const { return user_a_; }
+int Chat::user_b() const { return user_b_; }
+
+bool Chat::mark_delivered(int message_id) {
+    for (Message* message : messages_) {
+        if (message->id() == message_id) {
+            return message->mark_delivered();
+        }
+    }
+    return false;
+}
+
+int Chat::mark_delivered_older_than(const Time& cutoff, int skip_sender) {
     int changed = 0;
     for (Message* message : messages_) {
-        if (message->sent() <= cutoff && message->mark_delivered()) {
+        if (message->sender_id() != skip_sender && message->sent() <= cutoff && message->mark_delivered()) {
             ++changed;
         }
     }

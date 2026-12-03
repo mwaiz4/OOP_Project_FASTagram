@@ -9,6 +9,7 @@
 #include "models/PhotoPost.h"
 #include "models/PollPost.h"
 #include "models/TextPost.h"
+#include "models/VideoPost.h"
 
 #include <stdexcept>
 #include <string>
@@ -21,6 +22,7 @@ Post* PostFactory::create(std::uint8_t type_tag) {
     case PostType::Poll: return new PollPost();
     case PostType::Notice: return new NoticePost();
     case PostType::LostFound: return new LostFoundPost();
+    case PostType::Video: return new VideoPost();
     }
     throw std::runtime_error("Unknown post type tag " + std::to_string(type_tag));
 }
@@ -54,6 +56,12 @@ Post* PostFactory::create(const PostDraft& draft, const Account& author, const T
         }
         return new LostFoundPost(author_id, now, draft.item, draft.place, draft.found,
                                  draft.caption);
+    case PostType::Video:
+        if (draft.video.empty() || draft.images.empty()) {
+            throw ValidationError("Pick a video first");
+        }
+        return new VideoPost(author_id, now, draft.caption, draft.video, draft.images.front(), draft.milliseconds,
+                             draft.group_id);
     }
     throw ValidationError("Unknown kind of post");
 }

@@ -1,4 +1,5 @@
 #include "models/CarouselPost.h"
+#include "core/Array.h"
 
 #include "core/BinaryIO.h"
 #include "core/ValidationError.h"
@@ -8,14 +9,14 @@
 CarouselPost::CarouselPost() = default;
 
 CarouselPost::CarouselPost(int author_id, const Time& created, const std::string& caption,
-                           const std::vector<std::string>& images, int group_id)
+                           const Array<std::string>& images, int group_id)
     : Post(author_id, created, caption, group_id) {
     validate_images(images);
     images_ = images;
     validate_caption(this->caption());
 }
 
-void CarouselPost::validate_images(const std::vector<std::string>& images) {
+void CarouselPost::validate_images(const Array<std::string>& images) {
     if (images.empty()) {
         throw ValidationError("A carousel needs at least one picture");
     }
@@ -40,7 +41,7 @@ const std::string& CarouselPost::operator[](std::size_t index) const {
 
 PostType CarouselPost::type() const { return PostType::Carousel; }
 std::string CarouselPost::kind_label() const { return "Carousel"; }
-std::vector<std::string> CarouselPost::image_names() const { return images_; }
+Array<std::string> CarouselPost::image_names() const { return images_; }
 
 void CarouselPost::write(std::ostream& out) const {
     Post::write(out);
@@ -56,7 +57,7 @@ void CarouselPost::read(std::istream& in) {
     if (count == 0 || count > kMaxImages) {
         throw std::runtime_error("Damaged carousel record");
     }
-    std::vector<std::string> images;
+    Array<std::string> images;
     for (std::uint32_t i = 0; i < count; ++i) {
         images.push_back(BinaryIO::read_string(in));
     }

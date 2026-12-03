@@ -6,7 +6,7 @@
 #include "ui/widgets/TextBox.h"
 
 #include <string>
-#include <vector>
+#include "core/Array.h"
 
 // Which list a PeopleListScreen shows (R3, X5). One class, several instances.
 enum class PeopleMode { Followers, Following, Members };
@@ -34,7 +34,7 @@ private:
         Rectangle remove;
     };
 
-    std::vector<Account*> people() const;
+    Array<Account*> people() const;
 
     int id_;
     PeopleMode mode_;
@@ -42,5 +42,5 @@ private:
     TextBox add_box_;
     Button add_;
     ScrollView scroll_;
-    std::vector<Row> rows_;
+    Array<Row> rows_;
 };

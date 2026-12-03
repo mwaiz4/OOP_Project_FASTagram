@@ -1,4 +1,5 @@
 #include "ui/screens/HomeScreen.h"
+#include "core/Array.h"
 
 #include "core/Theme.h"
 #include "models/NoticePost.h"
@@ -36,7 +37,7 @@ void HomeScreen::refresh(bool force) {
     seen_order_ = order_index_;
     // The feed holds whichever order it was given and calls it (F4).
     list_.set_posts(ctx_.posts.home_feed(ctx_.my_id(), *orders_[order_index_]));
-    const std::vector<Post*> notices = ctx_.posts.notices(ctx_.my_id());
+    const Array<Post*> notices = ctx_.posts.notices(ctx_.my_id());
     notice_ = notices.empty() ? nullptr : notices.front();
 }
 

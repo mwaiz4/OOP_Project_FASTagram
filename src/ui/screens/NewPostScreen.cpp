@@ -1,4 +1,5 @@
 #include "ui/screens/NewPostScreen.h"
+#include "core/Array.h"
 
 #include "core/AppError.h"
 #include "core/Theme.h"
@@ -7,6 +8,8 @@
 #include "models/CarouselPost.h"
 #include "models/FilterChain.h"
 #include "models/PostFactory.h"
+#include "models/VideoPost.h"
+#include "platform/FileDialog.h"
 #include "services/AppContext.h"
 #include "services/ImageStore.h"
 #include "services/PostManager.h"
@@ -29,7 +32,10 @@ NewPostScreen::NewPostScreen(AppContext& ctx, ScreenManager& screens)
       add_picture_("Add to carousel", Button::Style::Outline), caption_("Write a caption... #tags @people", 200),
       text_("What's on your mind?", 280), question_("Ask a question", 200), title_("Notice title", 80),
       item_("What is it? e.g. Blue water bottle", 60), place_("Where? e.g. Library, 2nd floor", 60),
-      found_(false), share_("Share"), preview_rect_{0, 0, 0, 0}, art_label_y_(0.0f), crop_label_y_(0.0f),
+      camera_on_(false), take_photo_("Take photo", Button::Style::Outline),
+      browse_("Choose a file", Button::Style::Outline), capture_("Capture"),
+      close_camera_("Close camera", Button::Style::Outline), video_ms_(0),
+      remove_video_("Remove video", Button::Style::Outline), found_(false), share_("Share"), preview_rect_{0, 0, 0, 0}, art_label_y_(0.0f), crop_label_y_(0.0f),
       strength_label_y_(0.0f), counter_(0) {
     for (int i = 0; i < kFilters; ++i) {
         filter_on_[i] = false;
@@ -62,20 +68,30 @@ void NewPostScreen::on_show() {
     // The Notice chip exists only for accounts allowed to post notices.
     const Account* me = ctx_.me();
     kind_chips_.clear();
-    chip_kinds_ = {PostType::Photo, PostType::Text, PostType::Carousel, PostType::Poll, PostType::LostFound};
+    chip_kinds_ = {PostType::Photo, PostType::Video, PostType::Text, PostType::Carousel, PostType::Poll,
+                   PostType::LostFound};
     if (me != nullptr && me->can_post_notice()) {
         chip_kinds_.push_back(PostType::Notice);
     }
     for (PostType type : chip_kinds_) {
         kind_chips_.emplace_back(type == PostType::LostFound ? "Lost & Found" :
-                                 type == PostType::Photo ? "Photo" : type == PostType::Text ? "Text" :
+                                 type == PostType::Photo ? "Photo" : type == PostType::Video ? "Video" :
+                                 type == PostType::Text ? "Text" :
                                  type == PostType::Carousel ? "Carousel" : type == PostType::Poll ? "Poll" : "Notice");
     }
     art_ = ctx_.images.list("art");
 }
 
+void NewPostScreen::on_hide() { stop_camera(); }
+
 void NewPostScreen::select_kind(PostType kind) {
     kind_ = kind;
+    if (!uses_picture()) {
+        stop_camera();
+    }
+    if (kind != PostType::Video) {
+        clear_video();
+    }
     if (kind == PostType::Text) {
         text_.focus();
     }
@@ -83,6 +99,91 @@ void NewPostScreen::select_kind(PostType kind) {
 
 bool NewPostScreen::uses_picture() const {
     return kind_ == PostType::Photo || kind_ == PostType::Carousel;
+}
+
+bool NewPostScreen::uses_media() const { return uses_picture() || kind_ == PostType::Video; }
+
+void NewPostScreen::start_camera() {
+    camera_.start_camera();  // opens on a worker thread; the preview appears when ready
+    camera_on_ = true;
+}
+
+void NewPostScreen::stop_camera() {
+    camera_.stop();
+    camera_on_ = false;
+}
+
+void NewPostScreen::capture() {
+    // What the preview shows (a mirror image, like a phone's front camera).
+    Picture shot = camera_.snapshot(true);
+    if (shot.empty()) {
+        screens_.toast("The camera is still starting");
+        return;
+    }
+    stop_camera();
+    original_ = shot.limited_to(1080);
+    small_ = original_.limited_to(400);
+    crop_.set_value(0.5f);
+    preview_dirty_ = true;
+}
+
+void NewPostScreen::browse() {
+    const bool video = kind_ == PostType::Video;
+    const std::string path = FileDialog::open(video ? FileDialog::Kind::Video : FileDialog::Kind::Picture);
+    if (path.empty()) {
+        return;  // cancelled
+    }
+    if (video) {
+        load_video(path);
+    } else {
+        load_picture(path);
+    }
+}
+
+void NewPostScreen::load_video(const std::string& path) {
+    if (!ImageStore::is_video_file(path)) {
+        screens_.toast("Only MP4, MOV, M4V, WMV and AVI videos can be used");
+        return;
+    }
+    clear_video();
+    video_path_ = path;
+    clip_.play_file(path, false);  // the preview plays without sound
+}
+
+void NewPostScreen::clear_video() {
+    clip_.stop();
+    video_path_.clear();
+    poster_ = Picture();
+    video_ms_ = 0;
+}
+
+void NewPostScreen::update_media(float seconds) {
+    if (camera_on_) {
+        camera_.update(seconds);
+        if (camera_.failed()) {
+            screens_.alert("Camera", camera_.error());
+            stop_camera();
+        }
+    }
+    if (!video_path_.empty()) {
+        clip_.update(seconds);
+        if (clip_.failed()) {
+            screens_.alert("Video", clip_.error());
+            clear_video();
+            return;
+        }
+        if (video_ms_ == 0 && clip_.duration() > 0.0) {
+            video_ms_ = static_cast<int>(clip_.duration() * 1000.0);
+            if (video_ms_ > VideoPost::kMaxSeconds * 1000) {
+                screens_.toast("Videos can be at most 5 minutes long");
+                clear_video();
+                return;
+            }
+        }
+        if (poster_.empty() && clip_.has_frame()) {
+            poster_ = clip_.snapshot().limited_to(1080);  // shown before the video plays
+        }
+    }
 }
 
 std::string NewPostScreen::next_stem() {
@@ -153,6 +254,8 @@ void NewPostScreen::add_to_carousel() {
 
 void NewPostScreen::reset_form() {
     clear_picture();
+    clear_video();
+    stop_camera();
     carousel_.clear();
     for (int i = 0; i < kFilters; ++i) {
         filter_on_[i] = false;
@@ -170,8 +273,9 @@ void NewPostScreen::reset_form() {
 void NewPostScreen::publish() {
     PostDraft draft;
     draft.type = kind_;
-    std::vector<std::string> saved;
+    Array<std::string> saved;
     const bool ok = screens_.attempt([&]() {
+      try {
         switch (kind_) {
         case PostType::Photo:
             if (original_.empty()) {
@@ -182,7 +286,7 @@ void NewPostScreen::publish() {
             draft.caption = caption_.text();
             break;
         case PostType::Carousel: {
-            std::vector<Picture> pictures = carousel_;
+            Array<Picture> pictures = carousel_;
             if (!original_.empty()) {
                 pictures.push_back(process(original_));
             }
@@ -195,6 +299,22 @@ void NewPostScreen::publish() {
             for (const Picture& picture : pictures) {
                 saved.push_back(ctx_.images.save_picture(picture, "posts", next_stem()));
             }
+            draft.caption = caption_.text();
+            break;
+        }
+        case PostType::Video: {
+            if (video_path_.empty()) {
+                throw ValidationError("Pick a video first: drop one on the window or choose one");
+            }
+            if (poster_.empty() || video_ms_ == 0) {
+                throw ValidationError("The video is still loading");
+            }
+            // The video is copied unchanged; its first frame becomes the poster.
+            const std::string stem = "v" + next_stem().substr(1);
+            draft.video = ctx_.images.copy_video(video_path_, "posts", stem);
+            saved.push_back(ctx_.images.save_picture(poster_, "posts", stem));
+            saved.push_back(draft.video);  // images[0] is the poster
+            draft.milliseconds = video_ms_;
             draft.caption = caption_.text();
             break;
         }
@@ -219,14 +339,16 @@ void NewPostScreen::publish() {
             break;
         }
         draft.images = saved;
-        try {
-            ctx_.posts.create_post(draft, ctx_.my_id());  // PostFactory picks the class
-        } catch (...) {
-            for (const std::string& name : saved) {
-                ctx_.images.delete_file(name);  // nothing half-published stays behind
-            }
-            throw;
+        ctx_.posts.create_post(draft, ctx_.my_id());  // PostFactory picks the class
+      } catch (...) {
+        for (const std::string& name : saved) {
+            ctx_.images.delete_file(name);  // nothing half-published stays behind
         }
+        if (!draft.video.empty()) {
+            ctx_.images.delete_file(draft.video);
+        }
+        throw;
+      }
     });
     if (ok) {
         reset_form();
@@ -240,13 +362,17 @@ void NewPostScreen::update(float seconds) {
     const float x = c.x + 16.0f;
     const float width = c.width - 32.0f;
 
-    if (uses_picture() && IsFileDropped()) {
+    if (IsFileDropped()) {
         FilePathList files = LoadDroppedFiles();
-        if (files.count > 0) {
+        if (files.count > 0 && kind_ == PostType::Video) {
+            load_video(files.paths[0]);
+        } else if (files.count > 0 && uses_picture()) {
+            stop_camera();
             load_picture(files.paths[0]);
         }
         UnloadDroppedFiles(files);
     }
+    update_media(seconds);
     refresh_preview();
 
     scroll_.set_bounds(c);
@@ -274,7 +400,54 @@ void NewPostScreen::update(float seconds) {
     y += 46.0f;
 
     const bool picture = uses_picture();
-    preview_rect_ = Rectangle{x, y, width, picture ? width : 0.0f};
+    preview_rect_ = Rectangle{x, y, width, uses_media() ? width : 0.0f};
+    for (Button* button : {&take_photo_, &browse_, &capture_, &close_camera_, &remove_video_}) {
+        button->set_visible(false);
+    }
+    if (uses_media()) {
+        y += width + 12.0f;
+        const float half = (width - 8.0f) / 2.0f;
+        if (camera_on_) {
+            capture_.set_visible(true);
+            close_camera_.set_visible(true);
+            capture_.set_bounds(Rectangle{x, y, half, 40.0f});
+            close_camera_.set_bounds(Rectangle{x + half + 8.0f, y, half, 40.0f});
+            capture_.update(seconds);
+            close_camera_.update(seconds);
+            if (capture_.clicked()) {
+                capture();
+            } else if (close_camera_.clicked()) {
+                stop_camera();
+            }
+            y += 52.0f;
+        } else if (picture && original_.empty()) {
+            take_photo_.set_visible(true);
+            browse_.set_visible(true);
+            browse_.set_label("Choose a file");
+            take_photo_.set_bounds(Rectangle{x, y, half, 40.0f});
+            browse_.set_bounds(Rectangle{x + half + 8.0f, y, half, 40.0f});
+            take_photo_.update(seconds);
+            browse_.update(seconds);
+            if (take_photo_.clicked()) {
+                start_camera();
+            } else if (browse_.clicked()) {
+                browse();
+            }
+            y += 52.0f;
+        } else if (kind_ == PostType::Video) {
+            Button& button = video_path_.empty() ? browse_ : remove_video_;
+            button.set_visible(true);
+            browse_.set_label("Choose a video");
+            button.set_bounds(Rectangle{x, y, width, 40.0f});
+            button.update(seconds);
+            if (browse_.clicked()) {
+                browse();
+            } else if (remove_video_.clicked()) {
+                clear_video();
+            }
+            y += 52.0f;
+        }
+    }
     crop_.set_visible(false);
     strength_slider_.set_visible(false);
     cancel_picture_.set_visible(false);
@@ -283,7 +456,6 @@ void NewPostScreen::update(float seconds) {
     art_rects_.clear();
 
     if (picture) {
-        y += width + 12.0f;
         if (!original_.empty()) {
             if (original_.width() != original_.height()) {
                 crop_label_y_ = y;
@@ -348,10 +520,11 @@ void NewPostScreen::update(float seconds) {
         y += static_cast<float>((art_.size() + 5) / 6) * (thumb + 8.0f) + 8.0f;
     }
 
-    std::vector<TextBox*> boxes;
+    Array<TextBox*> boxes;
     switch (kind_) {
     case PostType::Photo:
     case PostType::Carousel:
+    case PostType::Video:
         boxes = {&caption_};
         caption_.set_placeholder("Write a caption... #tags @people");
         break;
@@ -404,9 +577,51 @@ void NewPostScreen::draw() const {
     for (const Chip& chip : kind_chips_) {
         chip.draw();
     }
+    const Rectangle r = preview_rect_;
+    if (camera_on_) {
+        DrawRectangleRec(r, BLACK);
+        if (camera_.has_frame()) {
+            camera_.draw_cover(r, true);  // a mirror image, as phones show it
+        } else {
+            const float angle = static_cast<float>(GetTime()) * 360.0f;
+            DrawRing(Vector2{r.x + r.width / 2.0f, r.y + r.height / 2.0f - 12.0f}, 16.0f, 20.0f, angle,
+                     angle + 270.0f, 24, WHITE);
+            Typography::draw_centered("Starting the camera...", Rectangle{r.x, r.y + r.height / 2.0f + 20.0f, r.width, 20.0f},
+                                      15.0f, WHITE);
+        }
+    } else if (kind_ == PostType::Video) {
+        if (clip_.has_frame()) {
+            DrawRectangleRec(r, BLACK);
+            clip_.draw_cover(r);
+            if (video_ms_ > 0) {
+                const int total = (video_ms_ + 500) / 1000;
+                const std::string length = std::to_string(total / 60) + ":" + (total % 60 < 10 ? "0" : "") +
+                                           std::to_string(total % 60);
+                Paint::pill(length, r.x + 12.0f, r.y + 12.0f, 12.0f, Fade(BLACK, 0.5f), WHITE);
+            }
+            DrawRectangleRec(Rectangle{r.x, r.y + r.height - 3.0f, r.width * clip_.progress(), 3.0f}, theme.accent);
+        } else {
+            Paint::panel(r, theme.surface_alt, 14.0f);
+            Paint::outline(r, theme.border, 14.0f, 1.5f);
+            Icons::draw(Icon::Video, Vector2{r.x + r.width / 2.0f, r.y + r.height / 2.0f - 20.0f}, 56.0f,
+                        theme.text_muted);
+            Typography::draw_centered(video_path_.empty() ? "Drop a video on the window" : "Opening the video...",
+                                      Rectangle{r.x, r.y + r.height / 2.0f + 24.0f, r.width, 20.0f}, 16.0f, theme.text,
+                                      true);
+            Typography::draw_centered("MP4, MOV, M4V, WMV or AVI, up to 5 minutes",
+                                      Rectangle{r.x, r.y + r.height / 2.0f + 48.0f, r.width, 18.0f}, 14.0f,
+                                      theme.text_muted);
+        }
+    }
+    take_photo_.draw();
+    browse_.draw();
+    capture_.draw();
+    close_camera_.draw();
+    remove_video_.draw();
     if (uses_picture()) {
-        const Rectangle r = preview_rect_;
-        if (preview_.id != 0 && !small_.empty()) {
+        if (camera_on_) {
+            // the live preview is already drawn
+        } else if (preview_.id != 0 && !small_.empty()) {
             DrawTexturePro(preview_, Rectangle{0, 0, static_cast<float>(preview_.width), static_cast<float>(preview_.height)},
                            r, Vector2{0, 0}, 0.0f, WHITE);
             // Crop corner marks show the square that will be posted.
@@ -426,7 +641,7 @@ void NewPostScreen::draw() const {
                         theme.text_muted);
             Typography::draw_centered("Drop a picture on the window", Rectangle{r.x, r.y + r.height / 2.0f + 24.0f, r.width, 20.0f},
                                       16.0f, theme.text, true);
-            Typography::draw_centered("or choose one from the app's image folder below",
+            Typography::draw_centered("take one with the camera, or choose a file",
                                       Rectangle{r.x, r.y + r.height / 2.0f + 48.0f, r.width, 18.0f}, 14.0f,
                                       theme.text_muted);
             if (kind_ == PostType::Carousel && !carousel_.empty()) {
@@ -461,6 +676,7 @@ void NewPostScreen::draw() const {
     }
     switch (kind_) {
     case PostType::Photo:
+    case PostType::Video:
     case PostType::Carousel: caption_.draw(); break;
     case PostType::Text: text_.draw(); break;
     case PostType::Poll:

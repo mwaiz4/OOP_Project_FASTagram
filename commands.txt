@@ -1,0 +1,108 @@
+FASTagram - terminal commands to build and run the app
+======================================================
+
+Run every command from the project folder (the one holding this file).
+The app keeps its data in the "data" folder of the directory you start it from.
+
+
+1. ONE-TIME SETUP (MinGW-w64 through MSYS2)
+-------------------------------------------
+Install MSYS2 from https://www.msys2.org, then in the "MSYS2 UCRT64" terminal:
+
+    pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make
+
+Make the compiler visible to your terminal (needed every time you open a new one):
+
+    Git Bash:     export PATH="/c/msys64/ucrt64/bin:$PATH"
+    PowerShell:   $env:PATH = "C:\msys64\ucrt64\bin;" + $env:PATH
+    cmd:          set PATH=C:\msys64\ucrt64\bin;%PATH%
+
+
+2. GENERATE THE MAKEFILES
+-------------------------
+Run again whenever a .cpp or .h file is added or removed.
+
+    cd build
+    ./premake5.exe gmake          (PowerShell / Git Bash)
+    premake5.exe gmake            (cmd)
+    cd ..
+
+Or just double-click build-MinGW-W64.bat (this does the same, then cleans).
+
+
+3. BUILD
+--------
+Debug build (default):
+
+    mingw32-make config=debug_x64 -j12 OOP_Project
+
+Release build (faster; login hashing is ~30 ms instead of ~0.3 s):
+
+    mingw32-make config=release_x64 -j12 OOP_Project
+
+Clean everything and start over:
+
+    mingw32-make clean
+
+
+4. RUN
+------
+Git Bash:
+
+    ./bin/Debug/OOP_Project.exe
+    ./bin/Release/OOP_Project.exe
+
+PowerShell:
+
+    .\bin\Debug\OOP_Project.exe
+
+cmd:
+
+    bin\Debug\OOP_Project.exe
+
+If the exe exits at once with no window (exit code 127 or a "DLL not found"
+message), the PATH line from step 1 is missing in that terminal.
+
+
+5. RUN WITH A DIFFERENT DATA FOLDER
+-----------------------------------
+Starts with a fresh sample campus in the given folder (created if missing):
+
+    ./bin/Debug/OOP_Project.exe --data data2
+
+
+6. TRY COMPUTER-TO-COMPUTER MESSAGES (B2) ON ONE PC
+---------------------------------------------------
+Open two terminals in the project folder.
+
+    Terminal 1:   ./bin/Debug/OOP_Project.exe
+    Terminal 2:   ./bin/Debug/OOP_Project.exe --data data2
+
+In copy 1: Settings -> Connect computers -> Wait for a connection.
+In copy 2: Settings -> Connect computers -> type 127.0.0.1 -> Connect.
+Allow FASTagram through the Windows firewall the first time it asks.
+Across two real PCs, type the address copy 1 shows under THIS COMPUTER
+(the app always uses port 50505).
+
+
+7. ONE-LINE BUILD AND RUN (Git Bash)
+------------------------------------
+
+    export PATH="/c/msys64/ucrt64/bin:$PATH" && (cd build && ./premake5.exe gmake) && mingw32-make config=debug_x64 -j12 OOP_Project && ./bin/Debug/OOP_Project.exe
+
+
+8. VISUAL STUDIO INSTEAD OF MINGW
+---------------------------------
+    build-VisualStudio2022.bat     (or build-VisualStudio2026.bat)
+
+Then open OOP_Project.slnx, pick Debug or Release, and press F5.
+
+
+9. RESET THE DATA
+-----------------
+Deletes all accounts, posts and chats; the next run creates the sample
+campus again. The data files are encrypted with a key tied to your Windows
+user, so a data folder copied from another PC will not open - delete it.
+
+    Git Bash:     rm -rf data
+    PowerShell:   Remove-Item -Recurse -Force data

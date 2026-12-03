@@ -23,7 +23,7 @@ public:
     static void badge_count(Vector2 center, int count);
 
     // Draws a picture from the store, cropped to fill the area ("cover").
-    // Missing pictures draw a grey placeholder with a cross.
+    // Missing pictures draw a plain black square.
     static void picture(ImageStore& images, const std::string& name, Rectangle area,
                         float radius = 0.0f);
     static void placeholder(Rectangle area);

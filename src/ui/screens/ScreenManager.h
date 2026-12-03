@@ -1,7 +1,12 @@
 #pragma once
 
+#include "core/TextParser.h"
+
 #include "models/Post.h"
 #include "ui/screens/PeopleListScreen.h"
+#include "ui/DesktopAlerts.h"
+#include "ui/VideoPlayer.h"
+#include "ui/views/UnreadBadge.h"
 #include "ui/widgets/IconButton.h"
 #include "ui/widgets/Modal.h"
 #include "ui/widgets/Toast.h"
@@ -9,7 +14,7 @@
 #include <functional>
 #include <string>
 #include <utility>
-#include <vector>
+#include "core/Array.h"
 
 class Action;
 class Screen;
@@ -52,6 +57,9 @@ public:
     void open_profile(int account_id);
     void open_profile_by_username(const std::string& username);
     void open_tag(const std::string& tag);
+    // Follows a clicked link of rich text (P6, B8): a tag page, a profile or,
+    // after asking, the web browser. Every LinkText hands its clicks here.
+    void follow_link(const TextParser::Token& token);
     void open_chats();
     void open_chat(int chat_id);
     void open_chat_with(int account_id);
@@ -60,6 +68,9 @@ public:
     void open_people(int id, PeopleMode mode);
     void open_edit_profile();
     void open_requests();
+    void open_reports();
+    void open_network();
+    DesktopAlerts& desktop_alerts();
     void open_groups();
     void open_group(int group_id);
     void open_society(int account_id);
@@ -77,9 +88,12 @@ public:
                 std::function<void(const std::string&)> on_submit);
     void alert(const std::string& title, const std::string& message);
     void choices(const std::string& title,
-                 const std::vector<std::pair<std::string, std::function<void()>>>& options);
+                 const Array<std::pair<std::string, std::function<void()>>>& options);
     // Runs an action; an AppError becomes a toast. Returns true on success.
     bool attempt(const std::function<void()>& action);
+
+    // The one player for video posts, so only one video plays at a time.
+    VideoPlayer& video();
 
     Action& new_post_action();
     Action& fullscreen_action();
@@ -103,22 +117,26 @@ private:
     void draw_bottom_bar() const;
     void draw_overlay() const;
     void draw_tooltip() const;
+    bool full_window() const;  // the top screen draws the whole window itself
 
     AppContext& ctx_;
-    std::vector<Screen*> tabs_;   // owned: the five tab screens
-    std::vector<Screen*> stack_;  // owned: detail screens above them
+    Array<Screen*> tabs_;   // owned: the five tab screens
+    Array<Screen*> stack_;  // owned: detail screens above them
     bool main_;
     Tab tab_;
-    std::vector<std::function<void()>> pending_;
+    Array<std::function<void()>> pending_;
     bool navigated_;
 
     Modal modal_;
     Toast toast_;
     IconButton back_button_;
-    std::vector<IconButton> tab_buttons_;
+    Array<IconButton> tab_buttons_;
+    UnreadBadge unread_;  // hears UnreadChanged; subscribed for the manager's lifetime (F6)
+    DesktopAlerts alerts_;  // operating-system notifications; subscribed likewise (B9)
+    VideoPlayer video_;     // shared by every video card
 
-    std::vector<Action*> actions_;  // owned
-    std::vector<Shortcut> shortcuts_;
+    Array<Action*> actions_;  // owned
+    Array<Shortcut> shortcuts_;
     Action* back_action_;
     Action* new_post_action_;
     Action* fullscreen_action_;

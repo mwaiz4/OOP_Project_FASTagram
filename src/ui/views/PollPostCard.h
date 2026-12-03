@@ -2,7 +2,7 @@
 
 #include "ui/views/PostCard.h"
 
-#include <vector>
+#include "core/Array.h"
 
 class PollPost;
 

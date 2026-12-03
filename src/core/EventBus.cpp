@@ -1,4 +1,5 @@
 #include "core/EventBus.h"
+#include "core/Array.h"
 
 #include "core/EventListener.h"
 
@@ -19,7 +20,7 @@ void EventBus::unsubscribe(EventListener* listener) {
 void EventBus::publish(const AppEvent& event) {
     // A listener may publish further events while handling this one, so walk
     // over a copy of the list.
-    const std::vector<EventListener*> snapshot = listeners_;
+    const Array<EventListener*> snapshot = listeners_;
     for (EventListener* listener : snapshot) {
         listener->on_event(event);
     }

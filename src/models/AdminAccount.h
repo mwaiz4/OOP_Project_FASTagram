@@ -14,4 +14,5 @@ public:
     bool can_post_notice() const override;
     bool can_delete_post(int author_id) const override;
     bool can_delete_comment(int comment_author_id, int post_author_id) const override;
+    bool can_review_reports() const override;
 };

@@ -2,7 +2,7 @@
 
 #include "ui/screens/Screen.h"
 
-#include <vector>
+#include "core/Array.h"
 
 class FollowRequest;
 
@@ -23,5 +23,5 @@ private:
         Rectangle decline;
     };
 
-    std::vector<Row> rows_;
+    Array<Row> rows_;
 };

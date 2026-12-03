@@ -1,4 +1,5 @@
 #include "models/PollPost.h"
+#include "core/Array.h"
 
 #include "core/BinaryIO.h"
 #include "core/TextParser.h"
@@ -10,13 +11,13 @@
 PollPost::PollPost() = default;
 
 PollPost::PollPost(int author_id, const Time& created, const std::string& question,
-                   const std::vector<std::string>& options, int group_id)
+                   const Array<std::string>& options, int group_id)
     : Post(author_id, created, question, group_id), options_(make_options(options)) {
     validate_caption(caption());
 }
 
-std::vector<PollPost::Option> PollPost::make_options(const std::vector<std::string>& texts) {
-    std::vector<Option> result;
+Array<PollPost::Option> PollPost::make_options(const Array<std::string>& texts) {
+    Array<Option> result;
     for (const std::string& raw : texts) {
         const std::string text = TextParser::trim(raw);
         if (text.empty()) {
@@ -71,7 +72,7 @@ int PollPost::total_votes() const {
 
 int PollPost::voted_option(int user_id) const {
     for (std::size_t i = 0; i < options_.size(); ++i) {
-        const std::vector<int>& voters = options_[i].voters;
+        const Array<int>& voters = options_[i].voters;
         if (std::find(voters.begin(), voters.end(), user_id) != voters.end()) {
             return static_cast<int>(i);
         }
@@ -132,7 +133,7 @@ void PollPost::read(std::istream& in) {
     if (count < kMinOptions || count > kMaxOptions) {
         throw std::runtime_error("Damaged poll record");
     }
-    std::vector<Option> options;
+    Array<Option> options;
     for (std::uint32_t i = 0; i < count; ++i) {
         Option option;
         option.text = BinaryIO::read_string(in);

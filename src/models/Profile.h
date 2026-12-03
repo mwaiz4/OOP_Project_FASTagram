@@ -1,7 +1,7 @@
 #pragma once
 
 #include <iosfwd>
-#include <vector>
+#include "core/Array.h"
 
 class Account;
 class Post;
@@ -11,10 +11,10 @@ class Post;
 // is a const member function that only reads.
 class Profile {
 public:
-    Profile(const Account& account, const std::vector<const Post*>& posts);
+    Profile(const Account& account, const Array<const Post*>& posts);
 
     const Account& account() const;
-    const std::vector<const Post*>& posts() const;
+    const Array<const Post*>& posts() const;
 
     int post_count() const;
     int follower_count() const;
@@ -28,5 +28,5 @@ public:
 
 private:
     const Account& account_;
-    std::vector<const Post*> posts_;  // not owned
+    Array<const Post*> posts_;  // not owned
 };

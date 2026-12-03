@@ -21,7 +21,11 @@ public:
 
     virtual std::string title() const;       // empty = the app mark
     virtual bool shows_bottom_bar() const;
+    // True for screens that lay out the whole window themselves (login and
+    // sign-up): no top bar, no column; content() is the whole window.
+    virtual bool full_window() const;
     virtual void on_show();                  // became the visible screen
+    virtual void on_hide();                  // another screen is now showing
 
     virtual void update(float seconds) = 0;
     virtual void draw() const = 0;
